@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CryptoBack VN — Hoàn Phí Crypto Minh Bạch</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --green:      #00E5A0;
+  --green-dim:  rgba(0,229,160,.10);
+  --green-glow: 0 8px 40px rgba(0,229,160,.22);
+  --purple:     #7C7FFA;
+  --accent:     #F59E0B;
+  --danger:     #EF4444;
+  --success:    #10B981;
+
+  --bg:     #060B1A;
+  --s1:     #0C1326;
+  --s2:     #111B34;
+  --s3:     #18243E;
+
+  --b:      rgba(255,255,255,.07);
+  --b-g:    rgba(0,229,160,.18);
+  --b-h:    rgba(0,229,160,.42);
+
+  --t1: #EEF2FF;
+  --t2: #A8B4CC;
+  --t3: #55657E;
+
+  --sans:  'DM Sans',  system-ui, sans-serif;
+  --mono:  'DM Mono',  monospace;
+  --disp:  'Syne',     system-ui, sans-serif;
+
+  --r-s: 8px; --r: 12px; --r-l: 18px; --r-xl: 24px;
+  --ease: cubic-bezier(.4,0,.2,1);
+  --spring: cubic-bezier(.34,1.56,.64,1);
+  --t: all .22s var(--ease);
+}
+
+/* ═══════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  font-family:var(--sans);font-size:15px;line-height:1.65;
+  letter-spacing:-.01em;color:var(--t1);background:var(--bg);
+  min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{line-height:1.18;letter-spacing:-.03em;font-weight:700}
+p{line-height:1.7}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--s1)}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:var(--green)}
+
+/* ─── Page system ─── */
+.page{display:none;position:relative;z-index:1}
+.page.active{display:block}
+#page-overlay{
+  position:fixed;inset:0;background:var(--bg);
+  z-index:9990;pointer-events:none;opacity:0;
+  transition:opacity .24s var(--ease);
+}
+
+/* ═══════════════════════════════════════════
+   BLOCKCHAIN BACKGROUND — Animated grid + particles
+═══════════════════════════════════════════ */
+.bg-grid{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,229,160,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,160,.018) 1px, transparent 1px);
+  background-size:56px 56px;
+}
+.bg-glow{
+  position:fixed;pointer-events:none;z-index:0;border-radius:50%;filter:blur(120px);
+}
+.bg-glow-1{
+  width:600px;height:600px;top:-200px;left:-150px;
+  background:radial-gradient(circle,rgba(0,229,160,.07) 0%,transparent 70%);
+  animation:driftA 18s ease-in-out infinite alternate;
+}
+.bg-glow-2{
+  width:500px;height:500px;bottom:-100px;right:-100px;
+  background:radial-gradient(circle,rgba(124,127,250,.07) 0%,transparent 70%);
+  animation:driftB 22s ease-in-out infinite alternate;
+}
+@keyframes driftA{0%{transform:translate(0,0)}100%{transform:translate(60px,40px)}}
+@keyframes driftB{0%{transform:translate(0,0)}100%{transform:translate(-50px,30px)}}
+
+canvas#particles{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5}
+
+/* ═══════════════════════════════════════════
+   TYPE HELPERS
+═══════════════════════════════════════════ */
+.tag{
+  display:inline-block;font-family:var(--mono);
+  font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--green);margin-bottom:12px;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 14px;background:var(--green-dim);
+  border:1px solid var(--b-g);border-radius:100px;
+  font-size:11px;font-weight:600;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--green);
+}
+.green{color:var(--green)}
+.dim{color:var(--t3)}
+
+/* ═══════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════ */
+@keyframes fadeUp   {from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn   {from{opacity:0}to{opacity:1}}
+@keyframes scaleIn  {from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
+@keyframes pulse    {0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.8)}}
+@keyframes spin     {to{transform:rotate(360deg)}}
+@keyframes floatUp  {0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes shimmer  {0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes badgePop {0%{opacity:0;transform:scale(.7) translateY(6px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes lineGrow {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes hexPulse {0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.6;transform:scale(1.05)}}
+@keyframes glow     {0%,100%{box-shadow:0 0 8px rgba(0,229,160,.2)}50%{box-shadow:0 0 24px rgba(0,229,160,.5)}}
+
+.anim   {animation:fadeUp .52s var(--ease) both}
+.anim-s {animation:scaleIn .42s var(--spring) both}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}
+.d3{animation-delay:.24s}.d4{animation-delay:.32s}
+.d5{animation-delay:.40s}.d6{animation-delay:.48s}
+
+/* Scroll reveal */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.on{opacity:1;transform:translateY(0)}
+.reveal-l{opacity:0;transform:translateX(-28px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal-l.on{opacity:1;transform:translateX(0)}
+.reveal-r{opacity:0;transform:translateX(28px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal-r.on{opacity:1;transform:translateX(0)}
+
+/* ═══════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 22px;font-family:var(--sans);font-size:14px;font-weight:600;
+  letter-spacing:-.01em;line-height:1;border:none;border-radius:var(--r);
+  cursor:pointer;text-decoration:none;transition:var(--t);white-space:nowrap;
+  position:relative;overflow:hidden;
+}
+.btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.12),transparent);
+  opacity:0;transition:opacity .18s;pointer-events:none;
+}
+.btn:hover::before{opacity:1}
+.btn-primary{background:var(--green);color:#040F07}
+.btn-primary:hover{background:#00FFAA;transform:translateY(-2px);box-shadow:var(--green-glow)}
+.btn-primary:active{transform:translateY(0)}
+.btn-outline{background:transparent;color:var(--t1);border:1.5px solid rgba(255,255,255,.14)}
+.btn-outline:hover{border-color:var(--green);color:var(--green);background:var(--green-dim);transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--t2);border:1px solid var(--b)}
+.btn-ghost:hover{background:rgba(255,255,255,.09);color:var(--t1);border-color:rgba(255,255,255,.14)}
+.btn-danger{background:rgba(239,68,68,.12);color:#FCA5A5;border:1px solid rgba(239,68,68,.25)}
+.btn-danger:hover{background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.5)}
+.btn-lg{padding:14px 34px;font-size:15px;border-radius:var(--r-l)}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:var(--r-s)}
+
+/* ═══════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════ */
+#nav{
+  position:fixed;top:0;left:0;right:0;height:62px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;
+  background:rgba(6,11,26,.88);backdrop-filter:blur(28px);
+  border-bottom:1px solid var(--b);z-index:1000;
+  transition:background .3s;
+}
+#nav.scrolled{background:rgba(6,11,26,.97)}
+.nav-logo{
+  font-family:var(--mono);font-size:18px;font-weight:500;
+  color:var(--green);cursor:pointer;letter-spacing:-.02em;
+  transition:opacity .2s;user-select:none;
+}
+.nav-logo:hover{opacity:.8}
+.nav-logo span{color:var(--t2);font-weight:400}
+
+.nav-links{display:flex;align-items:center;gap:34px}
+.nav-links a{
+  font-size:13.5px;font-weight:500;color:var(--t2);
+  text-decoration:none;cursor:pointer;transition:color .18s;
+  letter-spacing:-.01em;position:relative;padding-bottom:2px;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-2px;left:0;right:0;height:1.5px;
+  background:var(--green);transform:scaleX(0);transform-origin:left;
+  transition:transform .22s var(--ease);
+}
+.nav-links a:hover{color:var(--t1)}
+.nav-links a:hover::after{transform:scaleX(1)}
+
+/* Nav anchor smooth scroll */
+.nav-links a[data-scroll]:hover::after{transform:scaleX(1)}
+
+.nav-actions{display:flex;align-items:center;gap:10px}
+
+/* ═══════════════════════════════════════════
+   HOME PAGE
+═══════════════════════════════════════════ */
+#page-home{padding-top:62px}
+
+/* ─── Hero ─── */
+.hero{
+  padding:96px 24px 72px;text-align:center;
+  max-width:900px;margin:0 auto;position:relative;z-index:1;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 18px;background:var(--green-dim);
+  border:1px solid var(--b-g);border-radius:100px;
+  margin-bottom:28px;font-size:12px;font-weight:500;
+  color:var(--green);letter-spacing:.03em;
+  animation:badgePop .6s var(--spring) both;
+}
+.pulse-dot{
+  width:7px;height:7px;background:var(--green);
+  border-radius:50%;flex-shrink:0;animation:pulse 2s ease-in-out infinite;
+}
+.hero h1{
+  font-family:var(--disp);
+  font-size:clamp(38px,5.5vw,76px);
+  line-height:1.06;letter-spacing:-.05em;margin-bottom:20px;
+  background:linear-gradient(135deg,#fff 20%,var(--green) 55%,var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:fadeUp .6s var(--ease) .1s both;
+}
+.hero-sub{
+  font-size:17px;line-height:1.8;color:var(--t2);
+  max-width:600px;margin:0 auto 36px;
+  animation:fadeUp .6s var(--ease) .2s both;
+}
+.hero-sub strong{color:var(--green);font-weight:600}
+.disc-hero{
+  max-width:720px;margin:0 auto 38px;
+  background:linear-gradient(135deg,rgba(239,68,68,.06),rgba(245,158,11,.04));
+  border:1px solid rgba(239,68,68,.26);border-radius:var(--r-l);
+  padding:16px 22px;display:flex;align-items:flex-start;gap:13px;text-align:left;
+  animation:fadeUp .6s var(--ease) .3s both;
+}
+.disc-hero .di{font-size:20px;flex-shrink:0;margin-top:2px}
+.disc-hero h3{font-size:11.5px;font-weight:700;color:#FCA5A5;margin-bottom:5px;letter-spacing:.05em;text-transform:uppercase}
+.disc-hero p{font-size:13px;line-height:1.65;color:var(--t2)}
+.disc-hero strong{color:var(--green);font-weight:600}
+.hero-cta{
+  display:flex;gap:13px;justify-content:center;flex-wrap:wrap;
+  animation:fadeUp .6s var(--ease) .4s both;
+}
+
+/* Floating hex decorations */
+.hex-deco{
+  position:absolute;pointer-events:none;opacity:.18;
+  font-size:120px;line-height:1;color:var(--green);
+  animation:hexPulse 4s ease-in-out infinite;
+}
+.hex-deco-1{top:60px;left:-40px;animation-delay:0s}
+.hex-deco-2{top:120px;right:-20px;font-size:80px;animation-delay:1.5s}
+
+/* ─── Stats bar ─── */
+.stats-bar{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--b);border-bottom:1px solid var(--b);
+  background:var(--b);gap:1px;position:relative;z-index:1;
+}
+.stat-item{
+  background:var(--s1);padding:26px 22px;text-align:center;
+  transition:background .22s,transform .22s;cursor:default;
+}
+.stat-item:hover{background:var(--s2);transform:translateY(-2px)}
+.stat-num{
+  font-family:var(--mono);font-size:28px;font-weight:500;
+  color:var(--green);line-height:1;margin-bottom:7px;letter-spacing:-.02em;
+  transition:all .3s var(--spring);
+}
+.stat-item:hover .stat-num{color:#00FFAA;text-shadow:0 0 20px rgba(0,229,160,.4)}
+.stat-lbl{font-size:11.5px;color:var(--t3);letter-spacing:.03em;line-height:1.4}
+
+/* ─── Section wrappers ─── */
+.sw{padding:80px 24px;max-width:1160px;margin:0 auto;position:relative;z-index:1}
+.sw-tight{padding-top:0}
+.sh{text-align:center;margin-bottom:52px}
+.sh h2{
+  font-family:var(--disp);
+  font-size:clamp(26px,3.4vw,44px);color:var(--t1);
+  margin:10px 0;letter-spacing:-.04em;
+}
+.sh p{font-size:15.5px;line-height:1.7;color:var(--t2);max-width:520px;margin:0 auto}
+
+/* ─── Mandatory box ─── */
+.mand-box{
+  background:linear-gradient(135deg,rgba(239,68,68,.05),rgba(245,158,11,.03));
+  border:1.5px solid rgba(239,68,68,.2);border-radius:var(--r-xl);
+  padding:44px 36px;text-align:center;position:relative;overflow:hidden;
+}
+.mand-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,#EF4444,#F59E0B,#EF4444);
+  animation:shimmer 3s linear infinite;background-size:200%;
+}
+.mand-box h2{font-size:24px;font-weight:700;color:#FCA5A5;margin:14px 0 10px}
+.mand-box>p{font-size:14.5px;line-height:1.75;color:var(--t2);max-width:540px;margin:0 auto 32px}
+.mand-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:32px}
+.mstep{
+  background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07);
+  border-radius:var(--r-l);padding:22px 18px;text-align:left;
+  transition:var(--t);
+}
+.mstep:hover{border-color:rgba(239,68,68,.25);transform:translateY(-3px)}
+.mstep-n{font-family:var(--mono);font-size:28px;font-weight:500;color:rgba(239,68,68,.22);line-height:1;margin-bottom:10px}
+.mstep h4{font-size:13.5px;font-weight:600;color:var(--t1);margin-bottom:7px;line-height:1.4}
+.mstep p{font-size:13px;color:var(--t2);line-height:1.65}
+
+/* ─── Steps ─── */
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.step-card{
+  background:var(--s1);border:1px solid var(--b);border-radius:var(--r-l);
+  padding:26px 20px;position:relative;overflow:hidden;transition:var(--t);
+}
+.step-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--green),var(--purple));
+  transform:scaleX(0);transform-origin:left;transition:transform .32s var(--ease);
+}
+.step-card:hover{border-color:var(--b-g);transform:translateY(-6px);box-shadow:var(--green-glow)}
+.step-card:hover::after{transform:scaleX(1)}
+.step-n{font-family:var(--mono);font-size:36px;font-weight:500;color:rgba(0,229,160,.1);line-height:1;margin-bottom:14px}
+.step-icon{font-size:28px;margin-bottom:10px;line-height:1;transition:transform .3s var(--spring)}
+.step-card:hover .step-icon{transform:scale(1.2) rotate(-5deg)}
+.step-card h3{font-size:14.5px;font-weight:600;margin-bottom:9px;color:var(--t1)}
+.step-card p{font-size:13px;line-height:1.7;color:var(--t2)}
+
+/* ═══════════════════════════════════════════
+   PARTNER SECTION — Exchange showcase
+═══════════════════════════════════════════ */
+.partners-sec{
+  padding:80px 24px;position:relative;z-index:1;
+  background:linear-gradient(180deg,transparent,rgba(0,229,160,.02),transparent);
+}
+.partners-inner{max-width:1160px;margin:0 auto}
+
+.exchange-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
+  margin-top:52px;
+}
+
+.ex-card{
+  background:var(--s1);border:1px solid var(--b);border-radius:var(--r-xl);
+  overflow:hidden;transition:all .32s var(--ease);
+  position:relative;cursor:pointer;group:true;
+}
+.ex-card:hover{
+  border-color:var(--b-h);transform:translateY(-8px);
+  box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 40px rgba(0,229,160,.08);
+}
+.ex-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  transition:opacity .3s;opacity:0;
+}
+.ex-card:hover::before{opacity:1}
+.ex-bnb::before{background:linear-gradient(90deg,#F0B90B,#FFD94A)}
+.ex-okx::before{background:linear-gradient(90deg,#fff,rgba(255,255,255,.4))}
+.ex-byb::before{background:linear-gradient(90deg,#F7A600,#FFD166)}
+.ex-gate::before{background:linear-gradient(90deg,#2354E6,#5B8AF0)}
+.ex-mexc::before{background:linear-gradient(90deg,#16C784,#00E5A0)}
+.ex-kucoin::before{background:linear-gradient(90deg,#23AF91,#53CBAD)}
+
+/* Card header */
+.ex-card-head{
+  padding:24px 24px 18px;display:flex;align-items:center;gap:14px;
+  border-bottom:1px solid var(--b);
+}
+.ex-logo-badge{
+  width:52px;height:52px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:11px;font-weight:700;
+  letter-spacing:.04em;flex-shrink:0;transition:transform .3s var(--spring);
+}
+.ex-card:hover .ex-logo-badge{transform:scale(1.08) rotate(-3deg)}
+.elb-bnb  {background:#F0B90B;color:#000}
+.elb-okx  {background:#1a1a1a;color:#fff;border:1px solid #333}
+.elb-byb  {background:#F7A600;color:#000}
+.elb-gate {background:#2354E6;color:#fff}
+.elb-mexc {background:#16C784;color:#000}
+.elb-kucoin{background:#23AF91;color:#000}
+.ex-logo-badge svg{width:30px;height:30px;display:block}
+
+.ex-card-title h3{font-size:18px;font-weight:700;line-height:1.2;margin-bottom:3px}
+.ex-card-title p{font-size:12.5px;color:var(--t3)}
+
+/* Card stats row */
+.ex-card-stats{
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  border-bottom:1px solid var(--b);
+}
+.ex-stat{padding:14px 16px;text-align:center;border-right:1px solid var(--b)}
+.ex-stat:last-child{border-right:none}
+.ex-stat-lbl{font-size:10px;color:var(--t3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px}
+.ex-stat-val{font-family:var(--mono);font-size:18px;font-weight:500;color:var(--green);letter-spacing:-.02em}
+.ex-stat-val.purple{color:var(--purple)}
+
+/* Card body */
+.ex-card-body{padding:18px 24px}
+.ex-feat-row{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:13px;color:var(--t2)}
+.ex-feat-row:last-child{margin-bottom:0}
+.ex-feat-ico{font-size:14px;flex-shrink:0;width:20px;text-align:center}
+
+/* Card footer */
+.ex-card-foot{
+  padding:14px 24px 20px;
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+}
+.ref-code-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--green-dim);border:1px solid var(--b-g);
+  border-radius:8px;padding:6px 12px;
+  font-family:var(--mono);font-size:12px;font-weight:500;
+  color:var(--green);letter-spacing:.06em;cursor:pointer;
+  transition:var(--t);
+}
+.ref-code-badge:hover{background:rgba(0,229,160,.18);border-color:var(--b-h)}
+.ref-code-badge .rc-ico{font-size:12px}
+.ex-reg-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--green);color:#040F07;
+  border:none;border-radius:8px;padding:7px 14px;
+  font-family:var(--sans);font-size:12px;font-weight:700;
+  cursor:pointer;transition:var(--t);white-space:nowrap;margin-left:auto;
+}
+.ex-reg-btn:hover{background:#00FFAA;transform:translateY(-1px);box-shadow:var(--green-glow)}
+
+/* Video tutorial overlay */
+.ex-video-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(124,127,250,.12);border:1px solid rgba(124,127,250,.25);
+  border-radius:8px;padding:6px 12px;
+  font-size:12px;font-weight:500;color:#A5B4FC;
+  cursor:pointer;transition:var(--t);
+}
+.ex-video-btn:hover{background:rgba(124,127,250,.22);border-color:rgba(124,127,250,.5)}
+
+/* ─── Benefits ─── */
+.bene-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bene-card{
+  background:var(--s1);border:1px solid var(--b);border-radius:var(--r-l);
+  padding:26px;display:flex;gap:18px;align-items:flex-start;transition:var(--t);
+}
+.bene-card:hover{border-color:var(--b-g);box-shadow:var(--green-glow);transform:translateY(-3px)}
+.bene-icon{
+  width:50px;height:50px;flex-shrink:0;background:var(--green-dim);
+  border:1px solid var(--b-g);border-radius:var(--r);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;transition:transform .3s var(--spring);
+}
+.bene-card:hover .bene-icon{transform:scale(1.1) rotate(-5deg)}
+.bene-card h3{font-size:15.5px;font-weight:600;margin-bottom:8px;line-height:1.3}
+.bene-card p{font-size:13.5px;line-height:1.7;color:var(--t2)}
+.bene-rate{
+  display:inline-block;margin-top:10px;
+  font-family:var(--mono);font-size:24px;font-weight:500;
+  color:var(--green);letter-spacing:-.02em;
+}
+.bene-rate-sub{font-size:12px;color:var(--t3);margin-top:3px;line-height:1.4}
+
+/* ═══════════════════════════════════════════
+   CALCULATOR — Per-exchange rates
+═══════════════════════════════════════════ */
+.calc-wrap{
+  background:var(--s1);border:1px solid var(--b);border-radius:var(--r-xl);
+  padding:38px;max-width:680px;margin:0 auto;
+  position:relative;overflow:hidden;
+}
+.calc-wrap::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--green),var(--purple),var(--green));
+  background-size:200%;animation:shimmer 4s linear infinite;
+}
+.calc-title{font-size:21px;font-weight:700;margin-bottom:6px;font-family:var(--disp)}
+.calc-sub{font-size:13.5px;color:var(--t2);margin-bottom:24px;line-height:1.65}
+.calc-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.cf{margin-bottom:14px}
+.cf label{
+  display:block;font-size:11.5px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--t2);margin-bottom:7px;
+}
+.cf input,.cf select{
+  width:100%;background:var(--s2);border:1px solid var(--b);
+  border-radius:var(--r);padding:11px 13px;
+  font-family:var(--mono);font-size:15px;font-weight:500;color:var(--t1);
+  outline:none;transition:border-color .18s,box-shadow .18s;
+}
+.cf select{
+  font-family:var(--sans);font-size:14px;cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2355657E' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;padding-right:36px;
+}
+.cf select option{background:var(--s2)}
+.cf input:focus,.cf select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,229,160,.1)}
+
+.calc-info-bar{
+  background:var(--s2);border:1px solid var(--b);border-radius:var(--r);
+  padding:12px 16px;margin-bottom:14px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  font-size:12px;
+}
+.cib-item{text-align:center}
+.cib-lbl{color:var(--t3);margin-bottom:3px;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.cib-val{font-family:var(--mono);color:var(--green);font-weight:500;font-size:14px}
+.cib-val.purple{color:var(--purple)}
+
+.calc-result{
+  background:linear-gradient(135deg,rgba(0,229,160,.06),rgba(124,127,250,.04));
+  border:1px solid var(--b-g);border-radius:var(--r-l);
+  padding:28px;text-align:center;margin-top:8px;
+}
+.cr-lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin-bottom:8px}
+.cr-val{
+  font-family:var(--mono);font-size:48px;font-weight:500;color:var(--green);
+  line-height:1;margin-bottom:8px;letter-spacing:-.02em;
+  text-shadow:0 0 30px rgba(0,229,160,.25);
+  transition:all .3s var(--spring);
+}
+.cr-sub{font-size:14px;color:var(--t2)}
+.cr-sub strong{color:var(--t1);font-weight:600}
+
+/* ─── Testimonials ─── */
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.test-card{
+  background:var(--s1);border:1px solid var(--b);border-radius:var(--r-l);
+  padding:22px;transition:var(--t);
+}
+.test-card:hover{border-color:var(--b-g);transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.tc-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.tc-av{
+  width:40px;height:40px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--green),var(--purple));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:16px;color:#040F07;
+}
+.tc-name{font-size:14px;font-weight:600;line-height:1.3}
+.tc-role{font-size:12px;color:var(--t3);margin-top:2px}
+.tc-amt{font-family:var(--mono);font-size:24px;font-weight:500;color:var(--green);margin-bottom:7px;letter-spacing:-.02em}
+.tc-det{font-size:12px;color:var(--t3);line-height:1.6}
+
+/* ─── Footer ─── */
+footer{background:var(--s1);border-top:1px solid var(--b);padding:52px 40px 26px;position:relative;z-index:1}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:44px;max-width:1160px;margin:0 auto 40px}
+.foot-brand h3{font-family:var(--mono);font-size:16px;font-weight:500;color:var(--green);margin-bottom:11px}
+.foot-brand p{font-size:13.5px;line-height:1.7;color:var(--t2);max-width:250px}
+footer h4{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin-bottom:14px}
+footer ul{list-style:none}
+footer ul li{margin-bottom:9px}
+footer ul li a{font-size:13.5px;color:var(--t2);text-decoration:none;cursor:pointer;transition:color .18s}
+footer ul li a:hover{color:var(--green)}
+.foot-bottom{
+  max-width:1160px;margin:0 auto;padding-top:18px;border-top:1px solid var(--b);
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+}
+.foot-bottom p{font-size:12.5px;color:var(--t3)}
+.foot-warn{font-size:11.5px;color:rgba(239,68,68,.5);font-style:italic}
+
+/* ═══════════════════════════════════════════
+   AUTH PAGES
+═══════════════════════════════════════════ */
+.auth-wrap{
+  min-height:100vh;display:flex;align-items:center;
+  justify-content:center;padding:80px 20px;position:relative;z-index:1;
+}
+.auth-box{
+  width:100%;max-width:420px;background:var(--s1);border:1px solid var(--b);
+  border-radius:var(--r-xl);padding:38px 34px;
+  box-shadow:0 4px 60px rgba(0,0,0,.5);
+  animation:scaleIn .4s var(--spring) both;
+}
+.auth-logo{font-family:var(--mono);font-size:16px;color:var(--green);text-align:center;margin-bottom:26px}
+.auth-logo span{color:var(--t2)}
+.auth-box h2{font-size:21px;font-weight:700;margin-bottom:5px}
+.auth-sub{font-size:13.5px;color:var(--t2);margin-bottom:26px;line-height:1.6}
+.itabs{
+  display:flex;background:var(--s2);border:1px solid var(--b);
+  border-radius:var(--r);padding:4px;margin-bottom:18px;
+}
+.itab{
+  flex:1;padding:9px 10px;text-align:center;
+  font-size:13px;font-weight:500;color:var(--t2);
+  cursor:pointer;border-radius:8px;transition:var(--t);
+}
+.itab.active{background:var(--s1);color:var(--green);box-shadow:0 1px 6px rgba(0,0,0,.28)}
+.itab:hover:not(.active){color:var(--t1)}
+.fg{margin-bottom:15px}
+.fg label{
+  display:block;font-size:11.5px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--t2);margin-bottom:7px;
+}
+.fg input,.fg select{
+  width:100%;background:var(--s2);border:1px solid var(--b);
+  border-radius:var(--r);padding:11px 13px;
+  font-family:var(--sans);font-size:14px;color:var(--t1);
+  outline:none;transition:border-color .18s,box-shadow .18s;line-height:1.5;
+}
+.fg input:focus,.fg select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,229,160,.09)}
+.fg input::placeholder{color:var(--t3)}
+.fg select{
+  appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2355657E' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;padding-right:34px;
+}
+.fg select option{background:var(--s2)}
+.form-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:10px}
+.form-row a{font-size:13px;color:var(--green);text-decoration:none;cursor:pointer;transition:opacity .18s;white-space:nowrap}
+.form-row a:hover{opacity:.75}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2);cursor:pointer;line-height:1.5}
+.chk input[type=checkbox]{width:15px;height:15px;accent-color:var(--green);flex-shrink:0}
+.auth-div{text-align:center;position:relative;margin:18px 0}
+.auth-div::before{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:var(--b)}
+.auth-div span{position:relative;background:var(--s1);padding:0 11px;font-size:12px;color:var(--t3)}
+.auth-sw{text-align:center;margin-top:18px;font-size:13.5px;color:var(--t2)}
+.auth-sw a{color:var(--green);text-decoration:none;cursor:pointer;font-weight:600;transition:opacity .18s}
+.auth-sw a:hover{opacity:.75}
+.alert-warn{
+  background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);
+  border-radius:var(--r);padding:12px 15px;margin-bottom:18px;
+  font-size:13px;line-height:1.65;color:#FCA5A5;
+}
+
+/* ═══════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════ */
+#page-dashboard{padding-top:0}
+
+/* Fixed metrics header */
+/* ══ DASHBOARD HEADER — 2 rows, clean & polished ══ */
+.dash-hdr{
+  position:fixed;top:0;left:0;right:0;
+  background:rgba(8,13,30,.97);
+  backdrop-filter:blur(32px);-webkit-backdrop-filter:blur(32px);
+  border-bottom:1px solid rgba(0,229,160,.12);
+  box-shadow:0 4px 32px rgba(0,0,0,.4);
+  z-index:800;
+}
+.dash-hdr::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1.5px;
+  background:linear-gradient(90deg,transparent 0%,rgba(0,229,160,.7) 25%,rgba(124,127,250,.5) 55%,rgba(0,229,160,.7) 80%,transparent 100%);
+}
+
+/* ── ROW 1: metrics strip ── */
+.dash-row1{
+  height:36px;display:flex;align-items:stretch;
+  border-bottom:1px solid rgba(255,255,255,.05);
+  background:rgba(0,0,0,.25);padding:0 24px;
+}
+.dhm{
+  display:flex;align-items:center;gap:6px;
+  padding:0 16px;flex-shrink:0;
+  border-right:1px solid rgba(255,255,255,.05);
+  transition:background .18s;cursor:default;
+}
+.dhm:first-child{padding-left:0}
+.dhm:last-child{border-right:none}
+.dhm:hover{background:rgba(255,255,255,.03)}
+.dhm-lbl{font-size:9.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.dhm-sep{color:rgba(255,255,255,.15);font-size:11px;margin:0 1px}
+.dhm-val{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--t1);white-space:nowrap;letter-spacing:-.01em}
+.dhm-val.green{color:var(--green);text-shadow:0 0 12px rgba(0,229,160,.3)}
+.dhm-unit{font-size:9px;color:var(--t3);margin-left:2px}
+.dr1-spacer{flex:1}
+
+/* ── ROW 2: controls ── */
+.dash-row2{
+  height:44px;display:flex;align-items:center;padding:0 24px;gap:0;
+}
+
+/* Logo */
+.dash-logo{
+  font-family:var(--mono);font-size:15px;font-weight:600;
+  color:var(--green);letter-spacing:.02em;
+  display:flex;align-items:center;gap:0;flex-shrink:0;cursor:pointer;
+  transition:opacity .2s;padding-right:20px;
+  border-right:1px solid rgba(255,255,255,.08);height:100%;
+}
+.dash-logo:hover{opacity:.75}
+.dash-logo-dot{
+  width:5px;height:5px;border-radius:50%;background:var(--green);
+  margin-right:7px;flex-shrink:0;
+  box-shadow:0 0 8px rgba(0,229,160,.6);
+  animation:pulse 2.5s ease-in-out infinite;
+}
+.dash-logo span{color:rgba(255,255,255,.32)}
+
+/* UID selector block */
+.dh-uid-selector{
+  display:flex;align-items:center;gap:8px;
+  padding:0 18px;height:100%;flex-shrink:0;
+  border-right:1px solid rgba(255,255,255,.08);
+}
+.dh-uid-lbl2{font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+/* Exchange UID tabs */
+.uid-tabs{display:flex;gap:4px;align-items:center}
+.uid-tab{
+  display:flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.03);
+  transition:all .18s;white-space:nowrap;
+}
+.uid-tab:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)}
+.uid-tab.active{
+  background:rgba(0,229,160,.08);
+  border-color:rgba(0,229,160,.3);
+}
+.uid-tab-ex{
+  font-family:var(--mono);font-size:9px;font-weight:700;
+  padding:1px 5px;border-radius:3px;letter-spacing:.04em;
+}
+.utex-bnb{background:#F0B90B;color:#000}
+.utex-okx{background:#222;color:#fff;border:1px solid #444}
+.utex-byb{background:#F7A600;color:#000}
+.utex-gate{background:#2354E6;color:#fff}
+.utex-mexc{background:#16C784;color:#000}
+.uid-tab-val{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--t1)}
+.uid-tab.active .uid-tab-val{color:var(--green)}
+.uid-tab-dot{width:5px;height:5px;border-radius:50%;background:var(--success);flex-shrink:0;box-shadow:0 0 5px rgba(16,185,129,.6)}
+/* Unregistered exchange button */
+.uid-tab-reg{
+  display:flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:6px;cursor:pointer;
+  border:1px dashed rgba(255,255,255,.15);
+  background:transparent;
+  transition:all .18s;white-space:nowrap;opacity:.65;
+}
+.uid-tab-reg:hover{opacity:1;border-color:rgba(0,229,160,.4);background:rgba(0,229,160,.05)}
+.uid-tab-reg .uid-tab-ex{opacity:.7}
+.uid-reg-text{font-size:10px;color:var(--t3);transition:color .18s}
+.uid-tab-reg:hover .uid-reg-text{color:var(--green)}
+.uid-reg-arrow{font-size:9px;color:var(--green);opacity:0;transition:opacity .18s}
+.uid-tab-reg:hover .uid-reg-arrow{opacity:1}
+
+/* Ref code chip */
+.dh-ref-chip{
+  display:flex;align-items:center;gap:7px;
+  padding:0 18px;height:100%;flex-shrink:0;
+  border-right:1px solid rgba(255,255,255,.08);
+}
+.dh-ref-lbl-s{font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.dh-ref-code-val{
+  font-family:var(--mono);font-size:13px;font-weight:600;
+  color:var(--green);letter-spacing:.1em;
+  text-shadow:0 0 10px rgba(0,229,160,.25);
+}
+.dh-copy-btn{
+  display:flex;align-items:center;gap:4px;
+  background:rgba(0,229,160,.07);border:1px solid rgba(0,229,160,.18);
+  border-radius:5px;padding:3px 9px;
+  font-size:10.5px;font-weight:600;color:var(--green);
+  cursor:pointer;transition:all .18s;white-space:nowrap;
+}
+.dh-copy-btn:hover{background:rgba(0,229,160,.16);border-color:rgba(0,229,160,.4);transform:translateY(-1px)}
+.dh-link-btn{
+  display:flex;align-items:center;gap:4px;
+  background:rgba(124,127,250,.07);border:1px solid rgba(124,127,250,.18);
+  border-radius:5px;padding:3px 9px;
+  font-size:10.5px;font-weight:600;color:#a5b4fc;
+  cursor:pointer;transition:all .18s;white-space:nowrap;
+}
+.dh-link-btn:hover{background:rgba(124,127,250,.16);border-color:rgba(124,127,250,.4);transform:translateY(-1px)}
+
+/* Spacer & exit */
+.dh-spacer{flex:1}
+.dh-exit{
+  display:flex;align-items:center;gap:6px;
+  padding-left:20px;border-left:1px solid rgba(255,255,255,.08);
+  height:100%;flex-shrink:0;
+}
+
+/* Total header height = 36+44 = 80px */
+.dash-hdr-metrics{display:none}
+.dash-hdr-inner{display:none}
+.dh-uid,.dh-pipe{display:none}
+
+/* Main content area */
+.dash-main{
+  max-width:1400px;margin:0 auto;
+  padding:28px 28px 56px;
+  margin-top:80px;
+}
+
+/* Taskbar */
+.taskbar{
+  display:flex;border-bottom:1px solid var(--b);
+  margin-bottom:28px;gap:2px;
+}
+.tab-btn{
+  padding:12px 20px;font-family:var(--sans);
+  font-size:13.5px;font-weight:500;color:var(--t2);
+  cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:color .18s,border-color .18s;
+  background:none;border-top:none;border-left:none;border-right:none;
+  letter-spacing:-.01em;line-height:1;
+}
+.tab-btn.active{color:var(--green);border-bottom-color:var(--green)}
+.tab-btn:hover:not(.active){color:var(--t1)}
+.tab-pane{display:none}
+.tab-pane.active{display:block;animation:fadeUp .3s var(--ease)}
+
+/* Overview */
+.ov-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.member-banner{
+  background:linear-gradient(135deg,rgba(0,229,160,.05),rgba(124,127,250,.04));
+  border:1px solid var(--b-g);border-radius:var(--r-l);
+  padding:20px 24px;display:flex;align-items:center;gap:16px;
+  margin-bottom:18px;position:relative;overflow:hidden;
+}
+.member-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),var(--purple))}
+.mem-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--green),var(--purple));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;animation:floatUp 3s ease-in-out infinite}
+.mem-info{flex:1}
+.mem-info h3{font-size:15px;font-weight:600;margin-bottom:3px}
+.mem-info p{font-size:12.5px;color:var(--t2);line-height:1.5}
+.mem-vol{text-align:right;flex-shrink:0}
+.mv-lbl{font-size:10px;color:var(--t3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;line-height:1}
+.mv-num{font-family:var(--mono);font-size:20px;font-weight:500;color:var(--green);letter-spacing:-.02em}
+.mv-u{font-size:11px;color:var(--t3);margin-top:2px}
+
+.vip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.vip-card{
+  background:var(--s1);border:1px solid var(--b);border-radius:var(--r-l);
+  padding:18px;text-align:center;position:relative;transition:var(--t);
+}
+.vip-card:hover{border-color:var(--b-g);transform:translateY(-3px)}
+.vip-card.v-active{border-color:var(--green);background:linear-gradient(135deg,rgba(0,229,160,.05),rgba(124,127,250,.03))}
+.vip-now{position:absolute;top:8px;right:8px;background:var(--green);color:#040F07;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.04em;text-transform:uppercase;animation:glow 2s ease-in-out infinite}
+.v-lbl{font-size:10px;color:var(--t3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px}
+.v-tier{font-size:22px;font-weight:700;margin-bottom:9px;background:linear-gradient(135deg,var(--green),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.v-bar{height:4px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin:0 0 7px}
+.v-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green),var(--purple))}
+.v-req{font-size:12px;color:var(--t3);margin-bottom:7px;line-height:1.4}
+.v-bene{font-size:13px;color:var(--green);font-weight:600}
+.v-range{font-size:11px;color:var(--t3);margin-top:5px}
+
+.vip-milestone-wrap{position:relative;margin-bottom:8px;padding:0 2px}
+.milestone-track{height:3px;background:rgba(255,255,255,.07);border-radius:3px;margin:0 0 8px}
+.milestone-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green),var(--purple));width:24%;transition:width .8s var(--ease)}
+.milestone-markers{display:flex;justify-content:space-between;margin-top:6px}
+.mm{display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+.mm::before{content:'';width:1px;height:8px;background:var(--b);position:absolute;top:-11px}
+.mm-label{font-family:var(--mono);font-size:10px;color:var(--t3)}
+.mm-val{font-size:10px;color:var(--t2);font-weight:500}
+.mm.mm-active .mm-label,.mm.mm-active .mm-val{color:var(--green)}
+.mm.mm-active::before{background:var(--green)}
+
+.act-card{background:var(--s1);border:1px solid var(--b);border-radius:var(--r-l);padding:22px;transition:var(--t)}
+.act-card:hover{border-color:var(--b-g)}
+.act-card h3{font-size:14.5px;font-weight:600;margin-bottom:18px}
+.act-inner{display:flex;align-items:center;gap:24px}
+.donut-svg{width:106px;height:106px;flex-shrink:0}
+.act-stats{flex:1}
+.act-rate-num{font-family:var(--mono);font-size:30px;font-weight:500;color:var(--green);line-height:1;margin-bottom:3px}
+.act-rate-lbl{font-size:12px;color:var(--t3);margin-bottom:16px}
+.leg-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2);margin-bottom:9px;line-height:1}
+.ldot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ldot-on{background:var(--green)}.ldot-off{background:rgba(255,255,255,.15)}
+.leg-row strong{color:var(--t1);font-weight:600;margin-left:3px}
+
+.ref-widget{background:var(--s1);border:1px solid var(--b);border-radius:var(--r-l);padding:22px;transition:var(--t)}
+.ref-widget:hover{border-color:var(--b-g)}
+.ref-widget h3{font-size:14.5px;font-weight:600;margin-bottom:16px}
+.rcd{background:var(--s2);border:1px solid var(--b-g);border-radius:var(--r);padding:16px;text-align:center;margin-bottom:10px}
+.rcd-lbl{font-size:10px;color:var(--t3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px}
+.rcd-code{font-family:var(--mono);font-size:26px;font-weight:500;color:var(--green);letter-spacing:.12em;margin-bottom:11px}
+.rld{background:var(--s2);border:1px solid var(--b);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
+.rld-lbl{font-size:10px;color:var(--t3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px}
+.rld-link{font-family:var(--mono);font-size:12px;color:var(--t2);word-break:break-all;line-height:1.55}
+.ref-warn{background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.14);border-radius:var(--r);padding:11px 13px;font-size:12px;color:rgba(252,165,165,.8);line-height:1.6}
+
+/* Tables */
+.tbox{background:var(--s1);border:1px solid var(--b);border-radius:var(--r-l);overflow:hidden}
+.thead-bar{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--b);gap:10px;flex-wrap:wrap}
+.thead-bar h3{font-size:14.5px;font-weight:600}
+.t-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.search-inp{
+  background:var(--s2);border:1px solid var(--b);border-radius:var(--r);
+  padding:8px 13px;font-family:var(--sans);font-size:13px;color:var(--t1);
+  outline:none;width:190px;transition:border-color .18s;
+}
+.search-inp:focus{border-color:var(--green)}
+.search-inp::placeholder{color:var(--t3)}
+table{width:100%;border-collapse:collapse}
+thead th{
+  padding:10px 16px;font-size:11px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--t3);
+  text-align:left;border-bottom:1px solid var(--b);
+  background:rgba(0,0,0,.12);white-space:nowrap;
+}
+tbody td{padding:12px 16px;font-size:13.5px;color:var(--t1);border-bottom:1px solid rgba(255,255,255,.04);line-height:1.4;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(0,229,160,.025)}
+.mono-cell{font-family:var(--mono);font-weight:500;font-size:13px}
+.tbadge{display:inline-block;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:600;letter-spacing:.04em}
+.tbadge-direct{background:rgba(0,229,160,.1);color:var(--green)}
+.tbadge-indirect{background:rgba(245,158,11,.1);color:var(--accent)}
+.s-ok{color:var(--success);font-size:12.5px}
+.s-pnd{color:var(--accent);font-size:12.5px}
+.pill-ok{display:inline-block;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:600;background:rgba(16,185,129,.1);color:var(--success)}
+.pill-pnd{display:inline-block;padding:3px 9px;border-radius:5px;font-size:11px;font-weight:600;background:rgba(245,158,11,.1);color:var(--accent)}
+.tfoot{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--b);gap:12px;flex-wrap:wrap}
+.tfoot p{font-size:12.5px;color:var(--t3)}
+.pager{display:flex;gap:5px}
+.pbtn{width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--t2);background:var(--s2);border:1px solid var(--b);border-radius:7px;cursor:pointer;transition:var(--t)}
+.pbtn:hover{border-color:var(--b-g);color:var(--green)}
+.pbtn.active{background:var(--green-dim);border-color:var(--green);color:var(--green);font-weight:600}
+.pbtn-w{width:auto;padding:0 9px}
+.filter-bar{display:flex;gap:5px;flex-wrap:wrap}
+.fbtn{padding:7px 13px;font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--t2);background:var(--s2);border:1px solid var(--b);border-radius:7px;cursor:pointer;transition:var(--t);line-height:1}
+.fbtn.active{background:var(--green-dim);border-color:var(--green);color:var(--green);font-weight:600}
+.fbtn:hover:not(.active){border-color:rgba(255,255,255,.14);color:var(--t1)}
+.comm-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.comm-card{background:var(--s1);border:1px solid var(--b);border-radius:var(--r-l);padding:18px;transition:var(--t)}
+.comm-card:hover{border-color:var(--b-g)}
+.cc-lbl{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin-bottom:9px;line-height:1}
+.cc-val{font-family:var(--mono);font-size:24px;font-weight:500;color:var(--green);margin-bottom:4px;letter-spacing:-.02em;line-height:1}
+.cc-sub{font-size:12px;color:var(--t3);line-height:1.4}
+.rvol{background:linear-gradient(135deg,rgba(0,229,160,.06),rgba(124,127,250,.04));border:1px solid var(--b-g);border-radius:var(--r-l);padding:20px 26px;display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:18px}
+.rvol-lbl{font-size:10px;color:var(--t3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+.rvol-val{font-family:var(--mono);font-size:30px;font-weight:500;color:var(--green);line-height:1;letter-spacing:-.02em}
+.rvol-unit{font-size:13px;color:var(--t2);margin-left:5px}
+.ref-bar{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--s1);border:1px solid var(--b);border-radius:var(--r-l);margin-bottom:14px;flex-wrap:wrap}
+.rb-code{font-family:var(--mono);font-size:18px;font-weight:500;color:var(--green);letter-spacing:.08em}
+.rb-sep{width:1px;height:28px;background:var(--b)}
+.rb-note{margin-left:auto;font-size:12px;color:var(--t3);font-style:italic}
+
+/* Toast */
+.copy-toast{
+  position:fixed;bottom:26px;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--green);color:#040F07;
+  padding:10px 20px;border-radius:10px;
+  font-weight:600;font-size:13.5px;
+  transition:transform .28s var(--spring);
+  z-index:9999;pointer-events:none;
+  box-shadow:0 8px 24px rgba(0,229,160,.3);
+}
+.copy-toast.show{transform:translateX(-50%) translateY(0)}
+
+/* Video modal */
+.video-modal{
+  display:none;position:fixed;inset:0;z-index:9000;
+  background:rgba(0,0,0,.85);backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;
+}
+.video-modal.open{display:flex;animation:fadeIn .2s ease}
+.video-modal-inner{
+  background:var(--s1);border:1px solid var(--b);border-radius:var(--r-xl);
+  padding:28px;max-width:640px;width:90%;
+  animation:scaleIn .3s var(--spring);
+}
+.video-modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.video-modal-head h3{font-size:18px;font-weight:700}
+.modal-close{background:none;border:none;font-size:22px;color:var(--t3);cursor:pointer;transition:color .18s;padding:0 4px}
+.modal-close:hover{color:var(--t1)}
+.video-placeholder{
+  background:var(--s2);border:1px solid var(--b);border-radius:var(--r-l);
+  aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+}
+.video-placeholder .play-ico{font-size:52px;opacity:.4}
+.video-placeholder p{font-size:13px;color:var(--t3)}
+
+
+/* ════════════════════════════════════════════
+   MOBILE HAMBURGER MENU
+════════════════════════════════════════════ */
+.mob-btn{
+  display:none;align-items:center;justify-content:center;
+  width:38px;height:38px;border:1px solid var(--b);
+  border-radius:9px;background:none;cursor:pointer;
+  color:var(--t2);font-size:18px;transition:var(--t);
+  flex-shrink:0;
+}
+.mob-btn:hover{border-color:var(--green);color:var(--green)}
+
+.mob-drawer{
+  display:none;position:fixed;inset:0;z-index:9000;
+}
+.mob-drawer.open{display:block}
+.mob-drawer-bg{
+  position:absolute;inset:0;background:rgba(0,0,0,.72);
+  backdrop-filter:blur(6px);animation:fadeIn .2s ease;
+}
+.mob-drawer-panel{
+  position:absolute;top:0;right:0;bottom:0;width:min(300px,88vw);
+  background:var(--s1);border-left:1px solid var(--b);
+  padding:22px 18px 32px;display:flex;flex-direction:column;gap:6px;
+  overflow-y:auto;animation:slideRight .25s var(--ease);
+}
+@keyframes slideRight{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.mob-drawer-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--b);
+}
+.mob-drawer-logo{font-family:var(--mono);font-size:15px;font-weight:500;color:var(--green)}
+.mob-drawer-logo span{color:var(--t2)}
+.mob-close-btn{
+  width:32px;height:32px;border:1px solid var(--b);border-radius:8px;
+  background:none;cursor:pointer;color:var(--t2);font-size:16px;
+  display:flex;align-items:center;justify-content:center;transition:var(--t);
+}
+.mob-close-btn:hover{border-color:var(--danger);color:var(--danger)}
+.mob-nav-item{
+  padding:12px 14px;font-size:14.5px;font-weight:500;color:var(--t2);
+  border:1px solid transparent;border-radius:var(--r);
+  cursor:pointer;transition:var(--t);display:flex;align-items:center;gap:10px;
+}
+.mob-nav-item:hover{background:var(--green-dim);border-color:var(--b-g);color:var(--green)}
+.mob-nav-item .mni{font-size:16px;flex-shrink:0;width:22px;text-align:center}
+.mob-nav-sep{height:1px;background:var(--b);margin:8px 0}
+.mob-nav-ctas{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+
+/* ════════════════════════════════════════════
+   MOBILE — 768px and below
+════════════════════════════════════════════ */
+@media (max-width:768px){
+
+  /* ── Nav ── */
+  #nav{padding:0 16px;height:56px}
+  .nav-links{display:none}
+  .nav-actions .btn-ghost{display:none}
+  .nav-actions .btn-primary{padding:8px 13px;font-size:12.5px}
+  .mob-btn{display:flex}
+
+  /* ── Page home padding ── */
+  #page-home{padding-top:56px}
+
+  /* ── Hero ── */
+  .hero{padding:48px 18px 40px}
+  .hero h1{font-size:clamp(30px,8.5vw,42px)}
+  .hero-sub{font-size:14.5px;margin-bottom:28px}
+  .disc-hero{flex-direction:column;gap:10px;padding:14px 16px}
+  .disc-hero .di{display:none}
+  .hero-cta{flex-direction:column;align-items:stretch;gap:10px;max-width:340px;margin:0 auto}
+  .hero-cta .btn-lg{justify-content:center;width:100%}
+  .hex-deco{display:none}
+
+  /* ── Stats bar ── */
+  .stats-bar{grid-template-columns:1fr 1fr}
+  .stat-item{padding:18px 14px}
+  .stat-num{font-size:22px}
+  .stat-lbl{font-size:10.5px}
+
+  /* ── Section wrappers ── */
+  .sw{padding:48px 18px}
+  .sh h2{font-size:clamp(22px,6vw,30px)}
+  .sh p{font-size:14px}
+  .sh{margin-bottom:34px}
+
+  /* ── Mandatory box ── */
+  .mand-box{padding:28px 18px}
+  .mand-box h2{font-size:18px}
+  .mand-box>p{font-size:13.5px}
+  .mand-steps{grid-template-columns:1fr}
+  .mstep{padding:18px 14px}
+
+  /* ── Steps ── */
+  .steps-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .step-card{padding:20px 16px}
+  .step-n{font-size:28px}
+  .step-icon{font-size:22px}
+  .step-card h3{font-size:13.5px}
+  .step-card p{font-size:12px}
+
+  /* ── Partners / Exchange cards ── */
+  .partners-sec{padding:48px 18px}
+  .exchange-grid{grid-template-columns:1fr;gap:14px}
+  .ex-card-head{padding:18px 18px 14px}
+  .ex-logo-badge{width:44px;height:44px;border-radius:11px}
+  .ex-logo-badge svg{width:24px;height:24px}
+  .ex-card-title h3{font-size:16px}
+  .ex-card-stats{grid-template-columns:1fr 1fr 1fr}
+  .ex-stat{padding:11px 10px}
+  .ex-stat-val{font-size:15px}
+  .ex-stat-lbl{font-size:9px}
+  .ex-card-body{padding:14px 18px}
+  .ex-feat-row{font-size:12.5px;margin-bottom:7px}
+  .ex-card-foot{padding:12px 18px 16px;gap:7px}
+  .ex-reg-btn{width:100%;justify-content:center;margin-left:0;margin-top:2px;font-size:13px}
+  .ref-code-badge{font-size:11.5px;padding:5px 10px}
+
+  /* ── Benefits ── */
+  .bene-grid{grid-template-columns:1fr}
+  .bene-card{padding:20px 18px}
+  .bene-icon{width:44px;height:44px;font-size:20px}
+
+  /* ── Calculator ── */
+  .calc-wrap{padding:24px 18px}
+  .calc-row{grid-template-columns:1fr}
+  .calc-title{font-size:18px}
+  .cr-val{font-size:36px}
+  .cr-sub{font-size:13px}
+
+  /* ── Testimonials ── */
+  .test-grid{grid-template-columns:1fr;gap:12px}
+
+  /* ── Footer ── */
+  footer{padding:36px 18px 22px}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:28px}
+  .foot-grid>div:first-child{grid-column:1/-1}
+  .foot-brand p{max-width:100%}
+  .foot-bottom{flex-direction:column;text-align:center;gap:8px}
+
+  /* ── Auth pages ── */
+  .auth-box{padding:28px 20px;border-radius:var(--r-l)}
+  .auth-box h2{font-size:19px}
+  .auth-sub{font-size:13px}
+
+  /* ── Dashboard header ── */
+  .dash-hdr{height:auto}
+  .dash-row1{
+    padding:0 12px;height:38px;overflow-x:auto;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .dash-row1::-webkit-scrollbar{display:none}
+  .dhm{padding:0 10px;flex-shrink:0}
+  .dhm-lbl{font-size:8px;letter-spacing:.06em}
+  .dhm-val{font-size:12px}
+  .dhm-sep{display:none}
+
+  .dash-row2{
+    padding:0 12px;height:44px;
+    overflow-x:auto;scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .dash-row2::-webkit-scrollbar{display:none}
+  .dash-logo{font-size:12px;padding-right:12px}
+  .dash-logo-dot{width:4px;height:4px;margin-right:5px}
+
+  .dh-uid-selector{padding:0 10px}
+  .dh-uid-lbl2{display:none}
+  .uid-tabs{gap:3px}
+  .uid-tab,.uid-tab-reg{padding:3px 7px}
+  .uid-tab-val{font-size:10.5px}
+  .uid-tab-ex{font-size:8px;padding:1px 4px}
+  .uid-reg-text{font-size:9px}
+
+  .dh-ref-chip{padding:0 10px}
+  .dh-ref-lbl-s{display:none}
+  .dh-ref-code-val{font-size:12px;letter-spacing:.06em}
+  .dh-copy-btn,.dh-link-btn{padding:2px 7px;font-size:9.5px}
+
+  .dh-exit{padding-left:10px;gap:4px}
+  .dh-exit .btn-sm{font-size:10.5px !important;padding:4px 9px !important}
+
+  /* ── Dashboard main ── */
+  .dash-main{margin-top:82px;padding:14px 14px 56px}
+
+  /* ── Taskbar ── */
+  .taskbar{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;padding:0 14px}
+  .taskbar::-webkit-scrollbar{display:none}
+  .tab-btn{white-space:nowrap;flex-shrink:0;padding:10px 14px;font-size:12.5px}
+
+  /* ── Overview grid ── */
+  .ov-grid{grid-template-columns:1fr}
+  .vip-grid{grid-template-columns:1fr;gap:8px}
+
+  /* ── Member banner ── */
+  .member-banner{flex-direction:column;align-items:flex-start;gap:10px}
+  .mem-vol{flex-direction:row;justify-content:space-between;width:100%}
+
+  /* ── Tables ── */
+  .tbox{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tbox table{min-width:600px}
+  .thead-bar{flex-wrap:wrap;gap:8px;padding:14px 16px}
+  .t-acts{flex-wrap:wrap;gap:6px;width:100%}
+  .search-inp{width:100%;flex:1 1 140px}
+  .filter-bar{flex-wrap:wrap}
+  .fbtn{padding:5px 10px;font-size:11.5px}
+
+  /* ── Referral stat ── */
+  .rvol{flex-direction:column;gap:10px;padding:16px}
+  .ref-bar{flex-wrap:wrap;gap:8px}
+  .rb-note{width:100%;font-size:11px}
+
+  /* ── Commission summary ── */
+  .comm-sum{grid-template-columns:1fr}
+
+  /* ── VIP progress ── */
+  .milestone-markers{display:none}
+  .vip-prog-track{border-radius:var(--r)}
+
+}
+
+/* ── Small phones 380px ── */
+@media (max-width:380px){
+  .hero h1{font-size:28px}
+  .steps-grid{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr}
+  .stats-bar{grid-template-columns:1fr 1fr}
+  .auth-box{padding:22px 16px}
+  .ex-card-stats{grid-template-columns:1fr 1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Background effects -->
+<div class="bg-grid"></div>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+<canvas id="particles"></canvas>
+
+<div id="page-overlay"></div>
+<div class="copy-toast" id="copyToast">✓ Đã sao chép!</div>
+
+<!-- Video modal -->
+<div class="video-modal" id="videoModal">
+  <div class="video-modal-inner">
+    <div class="video-modal-head">
+      <h3 id="videoModalTitle">Hướng dẫn đăng ký</h3>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="video-placeholder">
+      <div class="play-ico">▶️</div>
+      <p>Video hướng dẫn đăng ký sàn và nhận hoàn phí</p>
+    </div>
+    <div style="margin-top:16px;font-size:13px;color:var(--t2);line-height:1.7" id="videoModalDesc"></div>
+  </div>
+</div>
+
+<!-- ══ NAV ══ -->
+<nav id="nav">
+  <div class="nav-logo" data-goto="home">CryptoBack<span>.vn</span></div>
+  <div class="nav-links">
+    <a data-scroll="hero">Trang Chủ</a>
+    <a data-scroll="partners">Đối Tác</a>
+    <a data-scroll="calc-sec">Tính Toán</a>
+    <a data-scroll="how">Cách Hoạt Động</a>
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-ghost" data-goto="login">Đăng Nhập</button>
+    <button class="btn btn-primary" data-goto="register">Đăng Ký Ngay →</button>
+    <button class="mob-btn" id="mobMenuBtn" aria-label="Mở menu">☰</button>
+  </div>
+</nav>
+
+<!-- Mobile Drawer -->
+<div class="mob-drawer" id="mobDrawer" role="dialog" aria-modal="true">
+  <div class="mob-drawer-bg" id="mobDrawerBg"></div>
+  <div class="mob-drawer-panel">
+    <div class="mob-drawer-head">
+      <span class="mob-drawer-logo">CryptoBack<span>.vn</span></span>
+      <button class="mob-close-btn" id="mobCloseBtn" aria-label="Đóng">✕</button>
+    </div>
+    <div class="mob-nav-item" data-mob="scroll" data-sec="hero"><span class="mni">🏠</span>Trang Chủ</div>
+    <div class="mob-nav-item" data-mob="scroll" data-sec="partners"><span class="mni">🤝</span>Đối Tác Sàn</div>
+    <div class="mob-nav-item" data-mob="scroll" data-sec="calc-sec"><span class="mni">🧮</span>Tính Toán</div>
+    <div class="mob-nav-item" data-mob="scroll" data-sec="how"><span class="mni">📖</span>Cách Hoạt Động</div>
+    <div class="mob-nav-sep"></div>
+    <div class="mob-nav-ctas">
+      <button class="btn btn-ghost" style="width:100%;padding:12px 14px;justify-content:center" data-goto="login">Đăng Nhập</button>
+      <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center" data-goto="register">🚀 Đăng Ký Ngay</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     HOME PAGE
+══════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hex-deco hex-deco-1">⬡</div>
+    <div class="hex-deco hex-deco-2">⬡</div>
+    <div class="hero-eyebrow"><div class="pulse-dot"></div>Hệ thống đang hoạt động — Hoàn phí minh bạch 100%</div>
+    <h1>Giao Dịch Crypto<br>Nhận Lại Phí Của Bạn</h1>
+    <p class="hero-sub">CryptoBack.vn hoàn trả tới <strong>40% phí giao dịch</strong> cho mọi trader đăng ký qua link của chúng tôi. Minh bạch, tự động, không rủi ro.</p>
+    <div class="disc-hero">
+      <div class="di">⚠️</div>
+      <div>
+        <h3>Điều khoản bắt buộc — Đọc trước khi đăng ký</h3>
+        <p><strong>Chỉ tài khoản đăng ký qua link CryptoBack.vn mới được hoàn phí.</strong> Nếu bạn đã có tài khoản sàn từ trước, chúng tôi không thể hỗ trợ. Hãy tạo tài khoản sàn mới qua link của chúng tôi để được tính vào hệ thống.</p>
+      </div>
+    </div>
+    <div class="hero-cta">
+      <button class="btn btn-primary btn-lg" data-goto="register">🚀 Bắt Đầu Nhận Hoàn Phí</button>
+      <button class="btn btn-outline btn-lg" data-goto="login">Đã Có Tài Khoản</button>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-item reveal"><div class="stat-num" data-count="32600000" data-prefix="$" data-suffix="M" data-scale="1000000">$32.6M</div><div class="stat-lbl">Tổng Volume Referrals</div></div>
+    <div class="stat-item reveal d1"><div class="stat-num" data-count="2847">2,847</div><div class="stat-lbl">Người Dùng Hoạt Động</div></div>
+    <div class="stat-item reveal d2"><div class="stat-num">40%</div><div class="stat-lbl">Tỷ Lệ Hoàn Phí Tối Đa</div></div>
+    <div class="stat-item reveal d3"><div class="stat-num">$486K</div><div class="stat-lbl">Tổng Đã Hoàn Cho Trader</div></div>
+  </div>
+
+  <!-- MANDATORY -->
+  <div class="sw">
+    <div class="mand-box reveal">
+      <div class="badge">⛔ Điều khoản bắt buộc</div>
+      <h2>Chỉ Tài Khoản Đăng Ký Qua CryptoBack.vn Mới Được Hoàn Phí</h2>
+      <p>Link mời của sàn sẽ không được hiển thị trực tiếp — bạn đăng ký qua hệ thống của chúng tôi và hệ thống tự động liên kết tài khoản với chương trình hoàn phí.</p>
+      <div class="mand-steps">
+        <div class="mstep reveal d1"><div class="mstep-n">01</div><h4>🔗 Không Hiển Thị Mã Mời Sàn</h4><p>Mã mời raw của Binance/OKX/Bybit không được hiển thị để tránh F1 bypass chương trình hoàn phí.</p></div>
+        <div class="mstep reveal d2"><div class="mstep-n">02</div><h4>✅ Xác Minh Đăng Ký Qua Link</h4><p>Chúng tôi xác minh từng tài khoản. Tài khoản không qua link CryptoBack.vn sẽ không đủ điều kiện.</p></div>
+        <div class="mstep reveal d3"><div class="mstep-n">03</div><h4>👁️ F1 Không Thấy Mã Mời Trực Tiếp</h4><p>Người được mời chỉ thấy link hoàn phí — không thấy mã mời trực tiếp của sàn.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARTNERS / EXCHANGES -->
+  <section class="partners-sec" id="partners">
+    <div class="partners-inner">
+      <div class="sh reveal">
+        <div class="tag">// Đối tác sàn giao dịch</div>
+        <h2>Các Sàn Giao Dịch Hỗ Trợ</h2>
+        <p>Mỗi sàn có tỷ lệ hoàn phí và hoa hồng khác nhau. Chọn sàn phù hợp với chiến lược giao dịch của bạn.</p>
+      </div>
+
+      <div class="exchange-grid">
+
+        <!-- BINANCE -->
+        <div class="ex-card ex-bnb reveal d1">
+          <div class="ex-card-head">
+            <div class="ex-logo-badge elb-bnb">
+              <!-- Binance logo: BNB diamond -->
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16 4L19.8 7.8L13.2 14.4L9.4 10.6L16 4Z" fill="#000"/>
+                <path d="M22.6 10.6L26.4 14.4L13.2 27.6L9.4 23.8L22.6 10.6Z" fill="#000"/>
+                <path d="M5.6 14.4L9.4 10.6L13.2 14.4L9.4 18.2L5.6 14.4Z" fill="#000"/>
+                <path d="M22.6 14.4L26.4 18.2L22.6 22L18.8 18.2L22.6 14.4Z" fill="#000"/>
+                <path d="M9.4 18.2L13.2 14.4L19.8 21L16 24.8L9.4 18.2Z" fill="#000"/>
+              </svg>
+            </div>
+            <div class="ex-card-title">
+              <h3>Binance</h3>
+              <p>Sàn giao dịch lớn nhất thế giới</p>
+            </div>
+          </div>
+          <div class="ex-card-stats">
+            <div class="ex-stat"><div class="ex-stat-lbl">Hoàn Phí</div><div class="ex-stat-val">10–20%</div></div>
+            <div class="ex-stat"><div class="ex-stat-lbl">Hoa Hồng</div><div class="ex-stat-val purple">5–10%</div></div>
+            <div class="ex-stat"><div class="ex-stat-lbl">Phí Spot</div><div class="ex-stat-val">0.1%</div></div>
+          </div>
+          <div class="ex-card-body">
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Spot & Futures — tỷ lệ hoàn phí riêng</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Thanh toán USDT hàng tuần</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Bảng điều khiển theo dõi real-time</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">⚡</span>Thanh khoản cao nhất thị trường</div>
+          </div>
+          <div class="ex-card-foot">
+            <span class="ref-code-badge" data-copy="CRYPTOVN_BNB" title="Mã giới thiệu — nhấn để sao chép"><span class="rc-ico">📋</span> CRYPTOVN_BNB</span>
+            <span class="ex-video-btn" data-video="binance" data-title="Hướng dẫn đăng ký Binance" data-desc="Video hướng dẫn đăng ký tài khoản Binance qua link CryptoBack.vn và kích hoạt nhận hoàn phí.">▶ Hướng dẫn</span>
+            <button class="ex-reg-btn" data-goto="register">Đăng Ký Ngay →</button>
+          </div>
+        </div>
+
+        <!-- OKX -->
+        <div class="ex-card ex-okx reveal d2">
+          <div class="ex-card-head">
+            <div class="ex-logo-badge elb-okx">
+              <!-- OKX logo: stylized OKX letterform -->
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="6" y="6" width="8" height="8" rx="1.5" fill="white"/>
+                <rect x="18" y="6" width="8" height="8" rx="1.5" fill="white"/>
+                <rect x="12" y="12" width="8" height="8" rx="1.5" fill="white"/>
+                <rect x="6" y="18" width="8" height="8" rx="1.5" fill="white"/>
+                <rect x="18" y="18" width="8" height="8" rx="1.5" fill="white"/>
+              </svg>
+            </div>
+            <div class="ex-card-title">
+              <h3>OKX</h3>
+              <p>Derivatives & Copy Trading hàng đầu</p>
+            </div>
+          </div>
+          <div class="ex-card-stats">
+            <div class="ex-stat"><div class="ex-stat-lbl">Hoàn Phí</div><div class="ex-stat-val">15–25%</div></div>
+            <div class="ex-stat"><div class="ex-stat-lbl">Hoa Hồng</div><div class="ex-stat-val purple">8–15%</div></div>
+            <div class="ex-stat"><div class="ex-stat-lbl">Phí Spot</div><div class="ex-stat-val">0.08%</div></div>
+          </div>
+          <div class="ex-card-body">
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Tỷ lệ hoàn phí cao nhất nhóm top</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Copy Trading — hoàn phí cả lợi nhuận copy</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Thanh toán USDT hàng tuần</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">⚡</span>Phí Futures thấp nhất nhóm Big 3</div>
+          </div>
+          <div class="ex-card-foot">
+            <span class="ref-code-badge" data-copy="CRYPTOVN_OKX" title="Mã giới thiệu — nhấn để sao chép"><span class="rc-ico">📋</span> CRYPTOVN_OKX</span>
+            <span class="ex-video-btn" data-video="okx" data-title="Hướng dẫn đăng ký OKX" data-desc="Video hướng dẫn đăng ký tài khoản OKX, kích hoạt nhận hoàn phí và tối ưu tỷ lệ với Copy Trading.">▶ Hướng dẫn</span>
+            <button class="ex-reg-btn" data-goto="register">Đăng Ký Ngay →</button>
+          </div>
+        </div>
+
+        <!-- BYBIT -->
+        <div class="ex-card ex-byb reveal d3">
+          <div class="ex-card-head">
+            <div class="ex-logo-badge elb-byb">
+              <!-- Bybit logo: simplified B mark -->
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 6h10c3.3 0 6 2.7 6 6 0 1.6-.6 3-1.6 4.1C23.4 17.3 24 18.9 24 20.5c0 3.3-2.7 5.5-6 5.5H8V6z" fill="#000"/>
+                <rect x="11.5" y="9.5" width="6" height="5" rx="2.5" fill="#F7A600"/>
+                <rect x="11.5" y="17" width="7" height="5" rx="2.5" fill="#F7A600"/>
+              </svg>
+            </div>
+            <div class="ex-card-title">
+              <h3>Bybit</h3>
+              <p>Phái sinh & perpetuals chuyên nghiệp</p>
+            </div>
+          </div>
+          <div class="ex-card-stats">
+            <div class="ex-stat"><div class="ex-stat-lbl">Hoàn Phí</div><div class="ex-stat-val">20–30%</div></div>
+            <div class="ex-stat"><div class="ex-stat-lbl">Hoa Hồng</div><div class="ex-stat-val purple">10–20%</div></div>
+            <div class="ex-stat"><div class="ex-stat-lbl">Phí Perp</div><div class="ex-stat-val">0.055%</div></div>
+          </div>
+          <div class="ex-card-body">
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Hoàn phí cao nhất cho Futures trader</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Hỗ trợ USDT Perpetual & Inverse</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Thanh toán hàng ngày (daily settlement)</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">⚡</span>Giao diện chuyên nghiệp, ít lag nhất</div>
+          </div>
+          <div class="ex-card-foot">
+            <span class="ref-code-badge" data-copy="CRYPTOVN_BYB" title="Mã giới thiệu — nhấn để sao chép"><span class="rc-ico">📋</span> CRYPTOVN_BYB</span>
+            <span class="ex-video-btn" data-video="bybit" data-title="Hướng dẫn đăng ký Bybit" data-desc="Video hướng dẫn đăng ký Bybit và tận dụng tỷ lệ hoàn phí cao nhất cho giao dịch Futures.">▶ Hướng dẫn</span>
+            <button class="ex-reg-btn" data-goto="register">Đăng Ký Ngay →</button>
+          </div>
+        </div>
+
+        <!-- GATE.IO -->
+        <div class="ex-card ex-gate reveal d4">
+          <div class="ex-card-head">
+            <div class="ex-logo-badge elb-gate">
+              <!-- Gate.io logo: stylized gate/door shape -->
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M5 8h22v3H5zM5 21h22v3H5z" fill="white"/>
+                <rect x="5" y="8" width="3" height="16" fill="white"/>
+                <rect x="24" y="8" width="3" height="16" fill="white"/>
+                <path d="M16 13v6M13 16h6" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="ex-card-title">
+              <h3>Gate.io</h3>
+              <p>Altcoin & danh mục đa dạng nhất</p>
+            </div>
+          </div>
+          <div class="ex-card-stats">
+            <div class="ex-stat"><div class="ex-stat-lbl">Hoàn Phí</div><div class="ex-stat-val">10–20%</div></div>
+            <div class="ex-stat"><div class="ex-stat-lbl">Hoa Hồng</div><div class="ex-stat-val purple">5–12%</div></div>
+            <div class="ex-stat"><div class="ex-stat-lbl">Phí Spot</div><div class="ex-stat-val">0.2%</div></div>
+          </div>
+          <div class="ex-card-body">
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Hàng nghìn cặp Altcoin hiếm</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Staking & Earn tích hợp sẵn</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Thanh toán USDT hàng tuần</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">⚡</span>Tốt nhất cho chiến lược Altcoin</div>
+          </div>
+          <div class="ex-card-foot">
+            <span class="ref-code-badge" data-copy="CRYPTOVN_GATE" title="Mã giới thiệu — nhấn để sao chép"><span class="rc-ico">📋</span> CRYPTOVN_GATE</span>
+            <span class="ex-video-btn" data-video="gate" data-title="Hướng dẫn đăng ký Gate.io" data-desc="Video hướng dẫn đăng ký Gate.io và tận dụng danh mục Altcoin đa dạng với hoàn phí hấp dẫn.">▶ Hướng dẫn</span>
+            <button class="ex-reg-btn" data-goto="register">Đăng Ký Ngay →</button>
+          </div>
+        </div>
+
+        <!-- MEXC -->
+        <div class="ex-card ex-mexc reveal d5">
+          <div class="ex-card-head">
+            <div class="ex-logo-badge elb-mexc">
+              <!-- MEXC logo: M lettermark -->
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 26V8l7 9 5-6 5 6 7-9v18h-3V15l-4 5-5-6-4 5-5-1 .1-3H4z" fill="#000"/>
+                <path d="M6 26V10l6 8 4-5 4 5 6-8v16" stroke="#000" stroke-width="0.5"/>
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M5 9l7 9.5L16 12l4 6.5L27 9v17h-2.5V14l-4 5.5-4.5-6-4.5 6-4-5.5V26H5V9z" fill="#000"/>
+              </svg>
+            </div>
+            <div class="ex-card-title">
+              <h3>MEXC</h3>
+              <p>Phí 0% Maker — lý tưởng cho scalper</p>
+            </div>
+          </div>
+          <div class="ex-card-stats">
+            <div class="ex-stat"><div class="ex-stat-lbl">Hoàn Phí</div><div class="ex-stat-val">15–35%</div></div>
+            <div class="ex-stat"><div class="ex-stat-lbl">Hoa Hồng</div><div class="ex-stat-val purple">10–18%</div></div>
+            <div class="ex-stat"><div class="ex-stat-lbl">Phí Maker</div><div class="ex-stat-val">0%</div></div>
+          </div>
+          <div class="ex-card-body">
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Maker fee 0% — lý tưởng cho Market Maker</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Tỷ lệ hoàn phí cao nhất bảng so sánh</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Thanh toán USDT hàng ngày</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">⚡</span>Danh sách Altcoin mới nhất thị trường</div>
+          </div>
+          <div class="ex-card-foot">
+            <span class="ref-code-badge" data-copy="CRYPTOVN_MEXC" title="Mã giới thiệu — nhấn để sao chép"><span class="rc-ico">📋</span> CRYPTOVN_MEXC</span>
+            <span class="ex-video-btn" data-video="mexc" data-title="Hướng dẫn đăng ký MEXC" data-desc="Video hướng dẫn đăng ký MEXC và tận dụng phí Maker 0% cùng tỷ lệ hoàn phí cao nhất.">▶ Hướng dẫn</span>
+            <button class="ex-reg-btn" data-goto="register">Đăng Ký Ngay →</button>
+          </div>
+        </div>
+
+        <!-- KUCOIN -->
+        <div class="ex-card ex-kucoin reveal d6">
+          <div class="ex-card-head">
+            <div class="ex-logo-badge elb-kucoin">
+              <!-- KuCoin logo: K geometric mark -->
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 6h3v20H8z" fill="#000"/>
+                <path d="M11 16L22 6h4L14.5 16.5 26 26h-4z" fill="#000"/>
+                <path d="M11 16l4-4 4 4-4 4z" fill="#000" opacity="0.5"/>
+              </svg>
+            </div>
+            <div class="ex-card-title">
+              <h3>KuCoin</h3>
+              <p>Trading Bot & DCA automation tích hợp</p>
+            </div>
+          </div>
+          <div class="ex-card-stats">
+            <div class="ex-stat"><div class="ex-stat-lbl">Hoàn Phí</div><div class="ex-stat-val">10–20%</div></div>
+            <div class="ex-stat"><div class="ex-stat-lbl">Hoa Hồng</div><div class="ex-stat-val purple">5–12%</div></div>
+            <div class="ex-stat"><div class="ex-stat-lbl">Phí Spot</div><div class="ex-stat-val">0.1%</div></div>
+          </div>
+          <div class="ex-card-body">
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Trading Bot tích hợp sẵn nền tảng</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>DCA Bot — hoàn phí tính theo bot</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">✅</span>Thanh toán USDT hàng tuần</div>
+            <div class="ex-feat-row"><span class="ex-feat-ico">⚡</span>Tốt nhất cho chiến lược DCA tự động</div>
+          </div>
+          <div class="ex-card-foot">
+            <span class="ref-code-badge" data-copy="CRYPTOVN_KCS" title="Mã giới thiệu — nhấn để sao chép"><span class="rc-ico">📋</span> CRYPTOVN_KCS</span>
+            <span class="ex-video-btn" data-video="kucoin" data-title="Hướng dẫn đăng ký KuCoin" data-desc="Video hướng dẫn đăng ký KuCoin và tận dụng Trading Bot tích hợp để tối ưu hoàn phí tự động.">▶ Hướng dẫn</span>
+            <button class="ex-reg-btn" data-goto="register">Đăng Ký Ngay →</button>
+          </div>
+        </div>
+
+      </div><!-- /exchange-grid -->
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <div class="sw" id="how">
+    <div class="sh reveal">
+      <div class="tag">// Cách hoạt động</div>
+      <h2>4 Bước Để Nhận Hoàn Phí</h2>
+      <p>Đơn giản, nhanh chóng và hoàn toàn tự động sau khi thiết lập.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card reveal d1"><div class="step-n">01</div><div class="step-icon">🔗</div><h3>Đăng Ký Qua Link</h3><p>Nhấn vào link đăng ký sàn được tạo bởi CryptoBack.vn để liên kết tài khoản với chương trình hoàn phí.</p></div>
+      <div class="step-card reveal d2"><div class="step-n">02</div><div class="step-icon">✅</div><h3>Xác Minh Hệ Thống</h3><p>Đăng ký tài khoản CryptoBack.vn và xác minh UID sàn. Hệ thống tự động liên kết và theo dõi volume.</p></div>
+      <div class="step-card reveal d3"><div class="step-n">03</div><div class="step-icon">📊</div><h3>Giao Dịch Bình Thường</h3><p>Tiếp tục giao dịch trên sàn. Hệ thống tự động tính toán volume và hoa hồng mỗi ngày.</p></div>
+      <div class="step-card reveal d4"><div class="step-n">04</div><div class="step-icon">💸</div><h3>Nhận Hoàn Phí Định Kỳ</h3><p>Tiền hoàn phí được chuyển vào tài khoản theo lịch cố định, kèm đầy đủ chứng từ minh bạch.</p></div>
+    </div>
+  </div>
+
+  <!-- BENEFITS -->
+  <div class="sw sw-tight">
+    <div class="sh reveal">
+      <div class="tag">// Lợi ích</div>
+      <h2>Tại Sao Chọn CryptoBack.vn?</h2>
+    </div>
+    <div class="bene-grid">
+      <div class="bene-card reveal d1"><div class="bene-icon">💰</div><div><h3>Hoàn Phí Cao Nhất Thị Trường</h3><p>Chúng tôi chia sẻ tối đa hoa hồng nhận từ sàn. Tỷ lệ hoàn phí cạnh tranh nhất Việt Nam.</p><div class="bene-rate">40%</div><div class="bene-rate-sub">Tỷ lệ hoàn phí tối đa (Bybit VIP)</div></div></div>
+      <div class="bene-card reveal d2"><div class="bene-icon">🔍</div><div><h3>Minh Bạch 100%</h3><p>Bảng điều khiển real-time, lịch sử giao dịch đầy đủ, công khai công thức tính toán. Không có gì ẩn.</p><div class="bene-rate">100%</div><div class="bene-rate-sub">Minh bạch toàn bộ hoạt động</div></div></div>
+      <div class="bene-card reveal d3"><div class="bene-icon">⚡</div><div><h3>Tự Động Hoàn Toàn</h3><p>Không cần làm gì thêm sau khi thiết lập. Hệ thống tự động tính toán và chuyển tiền hoàn phí định kỳ.</p></div></div>
+      <div class="bene-card reveal d4"><div class="bene-icon">🛡️</div><div><h3>Bảo Mật &amp; An Toàn</h3><p>Chỉ cần UID — không yêu cầu private key hay bất kỳ quyền truy cập nào vào tài sản của bạn.</p></div></div>
+    </div>
+  </div>
+
+  <!-- CALCULATOR — Per exchange -->
+  <div class="sw sw-tight" id="calc-sec">
+    <div class="sh reveal">
+      <div class="tag">// Tính toán hoàn phí</div>
+      <h2>Bạn Sẽ Nhận Được Bao Nhiêu?</h2>
+      <p>Chọn sàn giao dịch để xem tỷ lệ hoàn phí chính xác theo từng sàn.</p>
+    </div>
+    <div class="calc-wrap reveal d2">
+      <h3 class="calc-title">Máy Tính Hoàn Phí</h3>
+      <p class="calc-sub">Tỷ lệ hoàn phí khác nhau theo từng sàn — chọn sàn bạn đang dùng để có kết quả chính xác nhất.</p>
+
+      <div class="cf">
+        <label>Chọn Sàn Giao Dịch</label>
+        <select id="calcExchange">
+          <option value="binance">Binance — Spot 0.1% / Futures 0.04%</option>
+          <option value="okx">OKX — Spot 0.08% / Futures 0.03%</option>
+          <option value="bybit">Bybit — Spot 0.1% / Perp 0.055%</option>
+          <option value="gate">Gate.io — Spot 0.2% / Futures 0.05%</option>
+          <option value="mexc">MEXC — Maker 0% / Taker 0.05%</option>
+          <option value="kucoin">KuCoin — Spot 0.1% / Futures 0.06%</option>
+        </select>
+      </div>
+
+      <!-- Info bar: shows rates for selected exchange -->
+      <div class="calc-info-bar" id="calcInfoBar">
+        <div class="cib-item"><div class="cib-lbl">Hoàn Phí Spot</div><div class="cib-val" id="cib-spot">10%</div></div>
+        <div class="cib-item"><div class="cib-lbl">Hoàn Phí Futures</div><div class="cib-val" id="cib-fut">15%</div></div>
+        <div class="cib-item"><div class="cib-lbl">Hoa Hồng F1</div><div class="cib-val purple" id="cib-ref">5%</div></div>
+      </div>
+
+      <div class="cf">
+        <label>Loại Giao Dịch</label>
+        <select id="calcType">
+          <option value="spot">Spot Trading</option>
+          <option value="futures">Futures / Perpetual</option>
+        </select>
+      </div>
+
+      <div class="calc-row">
+        <div class="cf"><label>Volume Hàng Tháng (USDT)</label><input type="number" id="calcVol" value="100000"></div>
+        <div class="cf"><label>Phí Giao Dịch (%)</label><input type="number" id="calcFee" value="0.1" step="0.01"></div>
+      </div>
+
+      <div class="calc-result">
+        <div class="cr-lbl">Hoàn Phí Mỗi Tháng Của Bạn</div>
+        <div class="cr-val" id="calcResult">$10.00</div>
+        <div class="cr-sub">Tương đương <strong id="calcYearly">$120</strong> mỗi năm &nbsp;·&nbsp; Hoa hồng referral: <strong id="calcRef" style="color:var(--purple)">$5.00/tháng</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div class="sw sw-tight">
+    <div class="sh reveal">
+      <div class="tag">// Chứng từ thực tế</div>
+      <h2>Lịch Sử Hoàn Phí Đã Thực Hiện</h2>
+      <p>Thông tin cá nhân đã được ẩn để bảo vệ quyền riêng tư.</p>
+    </div>
+    <div class="test-grid">
+      <div class="test-card reveal d1"><div class="tc-head"><div class="tc-av">N</div><div><div class="tc-name">Nguyễn V.A</div><div class="tc-role">Futures Trader · Bybit</div></div></div><div class="tc-amt">+$620 USDT</div><div class="tc-det">📅 15/01/2026 &nbsp;·&nbsp; Volume $155,000 &nbsp;·&nbsp; Tỷ lệ 30%</div></div>
+      <div class="test-card reveal d2"><div class="tc-head"><div class="tc-av">T</div><div><div class="tc-name">Trần M.H</div><div class="tc-role">Copy Trader · OKX</div></div></div><div class="tc-amt">+$180 USDT</div><div class="tc-det">📅 08/01/2026 &nbsp;·&nbsp; Volume $45,000 &nbsp;·&nbsp; Tỷ lệ 25%</div></div>
+      <div class="test-card reveal d3"><div class="tc-head"><div class="tc-av">L</div><div><div class="tc-name">Lê Q.M</div><div class="tc-role">Scalper · MEXC</div></div></div><div class="tc-amt">+$400 USDT</div><div class="tc-det">📅 01/02/2026 &nbsp;·&nbsp; Volume $100,000 &nbsp;·&nbsp; Tỷ lệ 35%</div></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <h3>CryptoBack.vn</h3>
+        <p>Nền tảng hoàn phí giao dịch crypto minh bạch hàng đầu Việt Nam.</p>
+        <div style="margin-top:18px"><button class="btn btn-primary btn-sm" data-goto="register">Đăng Ký Ngay →</button></div>
+      </div>
+      <div><h4>Sản Phẩm</h4><ul><li><a data-scroll="how">Cách Hoạt Động</a></li><li><a data-scroll="calc-sec">Tính Toán Hoàn Phí</a></li><li><a data-goto="login">Bảng Điều Khiển</a></li></ul></div>
+      <div><h4>Sàn Hỗ Trợ</h4><ul><li><a>Binance</a></li><li><a>OKX</a></li><li><a>Bybit</a></li><li><a>Gate.io</a></li><li><a>MEXC</a></li><li><a>KuCoin</a></li></ul></div>
+      <div><h4>Cộng Đồng</h4><ul><li><a>Telegram</a></li><li><a>Discord</a></li><li><a>Facebook</a></li><li><a>Liên Hệ</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <p>© 2026 CryptoBack.vn — Hoàn phí giao dịch crypto minh bạch</p>
+      <p class="foot-warn">⚠️ Giao dịch crypto có rủi ro cao. Chỉ đầu tư số tiền bạn có thể chấp nhận mất.</p>
+    </div>
+  </footer>
+
+</div><!-- /page-home -->
+
+
+<!-- ══════════════════════════════════════════
+     ĐĂNG NHẬP
+══════════════════════════════════════════ -->
+<div id="page-login" class="page">
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-logo">CryptoBack<span>.vn</span></div>
+      <h2>Đăng Nhập</h2>
+      <p class="auth-sub">Chào mừng trở lại! Quản lý hoàn phí của bạn.</p>
+      <div class="itabs">
+        <div class="itab active" data-itab="f-email">📧 Email</div>
+        <div class="itab" data-itab="f-phone">📱 Số Điện Thoại</div>
+      </div>
+      <div id="f-email"><div class="fg"><label>Email</label><input type="email" placeholder="trader@email.com"></div></div>
+      <div id="f-phone" style="display:none"><div class="fg"><label>Số Điện Thoại</label><input type="tel" placeholder="+84 xxx xxx xxx"></div></div>
+      <div class="fg"><label>Mật Khẩu</label><input type="password" placeholder="••••••••"></div>
+      <div class="form-row"><label class="chk"><input type="checkbox"> Ghi nhớ đăng nhập</label><a data-goto="forgot">Quên mật khẩu?</a></div>
+      <button class="btn btn-primary btn-lg" style="width:100%" data-goto="dashboard">Đăng Nhập →</button>
+      <div class="auth-div"><span>hoặc</span></div>
+      <button class="btn btn-ghost" style="width:100%;padding:12px">📱 Đăng nhập bằng OTP</button>
+      <div class="auth-sw">Chưa có tài khoản? <a data-goto="register">Đăng Ký Ngay</a></div>
+      <div class="auth-sw" style="margin-top:8px"><a data-goto="home" style="color:var(--t3);font-size:12.5px">← Quay lại trang chủ</a></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     QUÊN MẬT KHẨU
+══════════════════════════════════════════ -->
+<div id="page-forgot" class="page">
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-logo">CryptoBack<span>.vn</span></div>
+      <h2>Khôi Phục Mật Khẩu</h2>
+      <p class="auth-sub">Nhập email để nhận link đặt lại mật khẩu.</p>
+      <div class="fg"><label>Email Đăng Ký</label><input type="email" placeholder="trader@email.com"></div>
+      <button class="btn btn-primary btn-lg" style="width:100%">Gửi Link Khôi Phục →</button>
+      <div style="margin-top:14px;padding:13px 15px;background:rgba(0,229,160,.05);border:1px solid var(--b-g);border-radius:var(--r);font-size:13px;color:var(--t2);line-height:1.65">
+        ✉️ Chúng tôi sẽ gửi email chứa link đặt lại mật khẩu. Link có hiệu lực trong 30 phút.
+      </div>
+      <div class="auth-sw" style="margin-top:18px"><a data-goto="login">← Quay Lại Đăng Nhập</a></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     ĐĂNG KÝ
+══════════════════════════════════════════ -->
+<div id="page-register" class="page">
+  <div class="auth-wrap">
+    <div class="auth-box" style="max-width:490px">
+      <div class="auth-logo">CryptoBack<span>.vn</span></div>
+      <h2>Đăng Ký Nhận Hoàn Phí</h2>
+      <p class="auth-sub">Tạo tài khoản để bắt đầu nhận hoàn phí giao dịch crypto.</p>
+      <div class="alert-warn">⚠️ <strong>Quan trọng:</strong> Sau khi đăng ký, bạn sẽ nhận được link đăng ký sàn riêng. Bạn cần tạo tài khoản sàn <strong>MỚI</strong> qua link đó để đủ điều kiện hoàn phí.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="fg"><label>Họ</label><input type="text" placeholder="Nguyễn"></div>
+        <div class="fg"><label>Tên</label><input type="text" placeholder="Văn A"></div>
+      </div>
+      <div class="fg"><label>Email</label><input type="email" placeholder="trader@email.com"></div>
+      <div class="fg"><label>Số Điện Thoại</label><input type="tel" placeholder="+84 xxx xxx xxx"></div>
+      <div class="fg"><label>Mật Khẩu</label><input type="password" placeholder="Tối thiểu 8 ký tự"></div>
+      <div class="fg"><label>Sàn Giao Dịch Chính</label>
+        <select><option>Binance</option><option>OKX</option><option>Bybit</option><option>Gate.io</option><option>MEXC</option><option>KuCoin</option></select>
+      </div>
+      <div class="fg" style="margin-bottom:18px"><label class="chk"><input type="checkbox"> Tôi xác nhận sẽ đăng ký tài khoản sàn MỚI qua link CryptoBack.vn và đồng ý với <a style="color:var(--green)">điều khoản dịch vụ</a></label></div>
+      <button class="btn btn-primary btn-lg" style="width:100%" data-goto="dashboard">🚀 Tạo Tài Khoản &amp; Nhận Link Sàn</button>
+      <div class="auth-sw">Đã có tài khoản? <a data-goto="login">Đăng Nhập</a></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     DASHBOARD
+══════════════════════════════════════════ -->
+<div id="page-dashboard" class="page">
+
+  <!-- FIXED HEADER — Full dashboard bar -->
+  <div class="dash-hdr">
+
+    <!-- ROW 1: 4 metrics strip -->
+    <div class="dash-row1">
+      <div class="dhm">
+        <span class="dhm-lbl">Tổng Đã Nhận</span>
+        <span class="dhm-sep">·</span>
+        <span class="dhm-val green">$4,812.50</span>
+      </div>
+      <div class="dhm">
+        <span class="dhm-lbl">Có Thể Rút</span>
+        <span class="dhm-sep">·</span>
+        <span class="dhm-val">$247.30</span>
+      </div>
+      <div class="dhm">
+        <span class="dhm-lbl">Referral</span>
+        <span class="dhm-sep">·</span>
+        <span class="dhm-val">128<span class="dhm-unit">người</span></span>
+      </div>
+      <div class="dhm">
+        <span class="dhm-lbl">Tổng Volume</span>
+        <span class="dhm-sep">·</span>
+        <span class="dhm-val">10.6M<span class="dhm-unit">USDT</span></span>
+      </div>
+      <div class="dr1-spacer"></div>
+      <div class="dhm" style="font-size:10px;color:var(--t3);gap:5px;border-right:none">
+        <span style="width:5px;height:5px;border-radius:50%;background:var(--success);display:inline-block;box-shadow:0 0 6px rgba(16,185,129,.6);flex-shrink:0"></span>
+        Đang hoạt động · Cập nhật lúc 08:42 UTC+7
+      </div>
+    </div>
+
+    <!-- ROW 2: logo · uid selector · ref code · exit -->
+    <div class="dash-row2">
+
+      <!-- Logo đầy đủ -->
+      <div class="dash-logo" data-goto="home">
+        <div class="dash-logo-dot"></div>
+        CryptoBack<span>.vn</span>
+      </div>
+
+      <!-- UID Selector — multi-exchange -->
+      <div class="dh-uid-selector">
+        <span class="dh-uid-lbl2">UID</span>
+        <div class="uid-tabs">
+          <!-- Binance: đã liên kết, active -->
+          <div class="uid-tab active" title="Binance UID đã liên kết">
+            <span class="uid-tab-ex utex-bnb">BNB</span>
+            <span class="uid-tab-dot"></span>
+            <span class="uid-tab-val">123695</span>
+          </div>
+          <!-- OKX: đã liên kết -->
+          <div class="uid-tab" title="OKX UID đã liên kết">
+            <span class="uid-tab-ex utex-okx">OKX</span>
+            <span class="uid-tab-dot"></span>
+            <span class="uid-tab-val">891034</span>
+          </div>
+          <!-- Bybit: chưa đăng ký -->
+          <div class="uid-tab-reg" data-goto="register" title="Chưa liên kết Bybit">
+            <span class="uid-tab-ex utex-byb">BYB</span>
+            <span class="uid-reg-text">Đăng ký ngay</span>
+            <span class="uid-reg-arrow">→</span>
+          </div>
+          <!-- Gate: chưa đăng ký -->
+          <div class="uid-tab-reg" data-goto="register" title="Chưa liên kết Gate.io">
+            <span class="uid-tab-ex utex-gate">GATE</span>
+            <span class="uid-reg-text">Đăng ký ngay</span>
+            <span class="uid-reg-arrow">→</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ref code -->
+      <div class="dh-ref-chip">
+        <span class="dh-ref-lbl-s">Mã giới thiệu</span>
+        <span class="dh-ref-code-val">abc123</span>
+        <span class="dh-copy-btn" data-copy="abc123">📋 Mã</span>
+        <span class="dh-link-btn" data-copy="cryptoback.vn/ref/abc123">🔗 Link</span>
+      </div>
+
+      <!-- Spacer -->
+      <div class="dh-spacer"></div>
+
+      <!-- Exit -->
+      <div class="dh-exit">
+        <button class="btn btn-ghost btn-sm" data-goto="home" style="font-size:11.5px;padding:5px 12px">🏠 Trang Chủ</button>
+        <button class="btn btn-danger btn-sm" data-goto="home" style="font-size:11.5px;padding:5px 12px">🚪 Đăng Xuất</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="dash-main">
+
+    <div class="taskbar">
+      <button class="tab-btn active" data-tab="tab-overview">📊 Tổng Quan</button>
+      <button class="tab-btn" data-tab="tab-referrals">👥 Giới Thiệu</button>
+      <button class="tab-btn" data-tab="tab-commissions">💰 Hoa Hồng</button>
+    </div>
+
+    <!-- ── TỔNG QUAN ── -->
+    <div class="tab-pane active" id="tab-overview">
+      <div class="member-banner">
+        <div class="mem-icon">⭐</div>
+        <div class="mem-info">
+          <h3>Bạn đang ở <span class="green">VIP 1</span></h3>
+          <p>Tiếp tục tăng volume để đạt VIP 2 và nhận tỷ lệ hoàn phí cao hơn.</p>
+        </div>
+        <div class="mem-vol">
+          <div class="mv-lbl">Volume Tháng Này</div>
+          <div class="mv-num">2,413,240</div>
+          <div class="mv-u">USDT</div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 style="font-size:14.5px;font-weight:600">Xếp Hạng VIP</h3>
+        <div class="badge" style="font-size:10.5px">Volume &amp; Quyền Lợi</div>
+      </div>
+
+      <div class="vip-milestone-wrap" style="margin-bottom:18px">
+        <div class="milestone-track"><div class="milestone-fill"></div></div>
+        <div class="milestone-markers">
+          <div class="mm mm-active"><div class="mm-label">BẮT ĐẦU</div><div class="mm-val">0</div></div>
+          <div class="mm mm-active"><div class="mm-label">VIP 1 ✓</div><div class="mm-val">5M</div></div>
+          <div class="mm"><div class="mm-label">VIP 2</div><div class="mm-val">20M</div></div>
+          <div class="mm"><div class="mm-label">VIP 3</div><div class="mm-val">50M+</div></div>
+        </div>
+        <div style="margin-top:10px;font-size:12px;color:var(--t2)">
+          Tiến độ: <strong style="color:var(--green)">2,413,240 USDT</strong>
+          <span style="color:var(--t3)"> — còn </span>
+          <strong style="color:var(--t1)">2,586,760 USDT</strong>
+          <span style="color:var(--t3)"> để đạt VIP 2 (hoàn phí 20%)</span>
+        </div>
+      </div>
+
+      <div class="vip-grid">
+        <div class="vip-card v-active">
+          <div class="vip-now">HIỆN TẠI</div>
+          <div class="v-lbl">Cấp Độ</div><div class="v-tier">VIP 1</div>
+          <div class="v-bar"><div class="v-fill" style="width:65%"></div></div>
+          <div class="v-req" style="color:var(--success)">✓ Đã đạt điều kiện</div>
+          <div class="v-bene">Hoàn phí 10%</div>
+          <div class="v-range">0 – 5M USDT / tháng</div>
+        </div>
+        <div class="vip-card">
+          <div class="v-lbl">Cấp Độ</div><div class="v-tier">VIP 2</div>
+          <div class="v-bar"><div class="v-fill" style="width:48%"></div></div>
+          <div class="v-req">Còn thiếu 2.58M USDT</div>
+          <div class="v-bene">Hoàn phí 20%</div>
+          <div class="v-range">5M – 20M USDT / tháng</div>
+        </div>
+        <div class="vip-card">
+          <div class="v-lbl">Cấp Độ</div><div class="v-tier">VIP 3</div>
+          <div class="v-bar"><div class="v-fill" style="width:12%"></div></div>
+          <div class="v-req">Còn thiếu 17.58M USDT</div>
+          <div class="v-bene">Hoàn phí 40%</div>
+          <div class="v-range">20M+ USDT / tháng</div>
+        </div>
+      </div>
+
+      <div class="ov-grid">
+        <div class="act-card">
+          <h3>Tỷ Lệ Hoạt Động</h3>
+          <div class="act-inner">
+            <svg class="donut-svg" viewBox="0 0 106 106">
+              <circle cx="53" cy="53" r="42" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="17"/>
+              <circle cx="53" cy="53" r="42" fill="none" stroke="var(--green)" stroke-width="17"
+                stroke-dasharray="11.5 252" stroke-linecap="round" transform="rotate(-90 53 53)"/>
+              <text x="53" y="48" text-anchor="middle" fill="#00E5A0" font-size="15" font-weight="500" font-family="DM Mono,monospace">4.36%</text>
+              <text x="53" y="63" text-anchor="middle" fill="#55657E" font-size="9.5" font-family="DM Sans,sans-serif">hoạt động</text>
+            </svg>
+            <div class="act-stats">
+              <div class="act-rate-num">4.36%</div>
+              <div class="act-rate-lbl">Tỷ lệ người dùng hoạt động</div>
+              <div class="leg-row"><div class="ldot ldot-on"></div>Đang hoạt động:<strong>6</strong></div>
+              <div class="leg-row"><div class="ldot ldot-off"></div>Không hoạt động:<strong>122</strong></div>
+              <div style="margin-top:12px;font-size:13px;color:var(--t3)">Tổng referral: <strong style="color:var(--t1)">128</strong> người</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ref-widget">
+          <h3>Mã Giới Thiệu Của Bạn</h3>
+          <div class="rcd">
+            <div class="rcd-lbl">Mã Giới Thiệu</div>
+            <div class="rcd-code">abc123</div>
+            <button class="btn btn-primary btn-sm" data-copy="abc123">📋 Sao Chép Mã</button>
+          </div>
+          <div class="rld">
+            <div class="rld-lbl">Link Giới Thiệu</div>
+            <div class="rld-link">cryptoback.vn/ref/abc123</div>
+            <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:9px" data-copy="cryptoback.vn/ref/abc123">🔗 Sao Chép Link</button>
+          </div>
+          <div class="ref-warn">⚠️ F1 sẽ không thấy mã mời raw của sàn. Chỉ link này mới được dùng để giới thiệu.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GIỚI THIỆU ── -->
+    <div class="tab-pane" id="tab-referrals">
+      <div class="rvol">
+        <div>
+          <div class="rvol-lbl">Tổng Volume Giao Dịch Của Referral</div>
+          <div><span class="rvol-val">32,669,369</span><span class="rvol-unit">USDT</span></div>
+        </div>
+        <div style="text-align:right">
+          <div class="rvol-lbl">Tổng Số Referral</div>
+          <div class="rvol-val" style="font-size:24px">128</div>
+          <div style="font-size:11px;color:var(--t3);margin-top:2px">người dùng</div>
+        </div>
+      </div>
+      <div class="ref-bar">
+        <div><div style="font-size:10px;color:var(--t3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px">Mã Giới Thiệu</div><div class="rb-code">abc123</div></div>
+        <div class="rb-sep"></div>
+        <button class="btn btn-ghost btn-sm" data-copy="abc123">📋 Sao Chép Mã</button>
+        <button class="btn btn-ghost btn-sm" data-copy="cryptoback.vn/ref/abc123">🔗 Sao Chép Link</button>
+        <div class="rb-note">⚠️ Mã mời sàn không hiển thị tại đây</div>
+      </div>
+      <div class="tbox">
+        <div class="thead-bar">
+          <h3>Danh Sách Referral</h3>
+          <div class="t-acts">
+            <input class="search-inp" placeholder="🔍 Tìm UID...">
+            <button class="btn btn-ghost btn-sm">Xuất CSV</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>UID</th><th>Sàn GD</th><th>Thời Gian Đăng Ký</th><th>Loại</th><th>Giao Dịch Đầu</th><th>Nạp Tiền Đầu</th><th>Đăng Nhập Cuối</th></tr></thead>
+          <tbody>
+            <tr><td class="mono-cell">782341</td><td><span class="uid-tab-ex utex-bnb" style="padding:2px 7px;border-radius:4px;font-size:10px">BNB</span></td><td style="font-size:13px;color:var(--t2)">2026/01/12 08:34</td><td><span class="tbadge tbadge-direct">Trực tiếp</span></td><td class="s-ok">✓ 12/01/2026</td><td class="s-ok">✓ 500 USDT</td><td style="font-size:13px;color:var(--t3)">2026/02/20</td></tr>
+            <tr><td class="mono-cell">803291</td><td><span class="uid-tab-ex utex-okx" style="padding:2px 7px;border-radius:4px;font-size:10px">OKX</span></td><td style="font-size:13px;color:var(--t2)">2026/01/15 14:22</td><td><span class="tbadge tbadge-direct">Trực tiếp</span></td><td class="s-ok">✓ 16/01/2026</td><td class="s-ok">✓ 1,200 USDT</td><td style="font-size:13px;color:var(--t3)">2026/02/24</td></tr>
+            <tr><td class="mono-cell">819034</td><td><span class="uid-tab-ex utex-byb" style="padding:2px 7px;border-radius:4px;font-size:10px">BYB</span></td><td style="font-size:13px;color:var(--t2)">2026/01/20 09:11</td><td><span class="tbadge tbadge-indirect">Gián tiếp</span></td><td class="s-pnd">⏳ Chưa</td><td class="s-pnd">⏳ Chưa</td><td style="font-size:13px;color:var(--t3)">2026/01/20</td></tr>
+            <tr><td class="mono-cell">834712</td><td><span class="uid-tab-ex utex-bnb" style="padding:2px 7px;border-radius:4px;font-size:10px">BNB</span></td><td style="font-size:13px;color:var(--t2)">2026/01/28 16:05</td><td><span class="tbadge tbadge-direct">Trực tiếp</span></td><td class="s-ok">✓ 29/01/2026</td><td class="s-ok">✓ 300 USDT</td><td style="font-size:13px;color:var(--t3)">2026/02/22</td></tr>
+            <tr><td class="mono-cell">847209</td><td><span class="uid-tab-ex utex-gate" style="padding:2px 7px;border-radius:4px;font-size:10px">GATE</span></td><td style="font-size:13px;color:var(--t2)">2026/02/02 11:44</td><td><span class="tbadge tbadge-direct">Trực tiếp</span></td><td class="s-ok">✓ 02/02/2026</td><td class="s-ok">✓ 2,500 USDT</td><td style="font-size:13px;color:var(--t3)">2026/02/25</td></tr>
+            <tr><td class="mono-cell">851034</td><td><span class="uid-tab-ex utex-okx" style="padding:2px 7px;border-radius:4px;font-size:10px">OKX</span></td><td style="font-size:13px;color:var(--t2)">2026/02/10 08:20</td><td><span class="tbadge tbadge-indirect">Gián tiếp</span></td><td class="s-pnd">⏳ Chưa</td><td class="s-ok">✓ 100 USDT</td><td style="font-size:13px;color:var(--t3)">2026/02/10</td></tr>
+          </tbody>
+        </table>
+        <div class="tfoot"><p>Hiển thị 1–6 / 128 referral</p><div class="pager"><div class="pbtn pbtn-w">←</div><div class="pbtn active">1</div><div class="pbtn">2</div><div class="pbtn">3</div><div class="pbtn pbtn-w">→</div></div></div>
+      </div>
+    </div>
+
+    <!-- ── HOA HỒNG ── -->
+    <div class="tab-pane" id="tab-commissions">
+      <div class="comm-sum">
+        <div class="comm-card"><div class="cc-lbl">Hoa Hồng Hôm Nay</div><div class="cc-val">0.63</div><div class="cc-sub">USDT · Hôm nay</div></div>
+        <div class="comm-card"><div class="cc-lbl">Chờ Xử Lý</div><div class="cc-val">0.027</div><div class="cc-sub">USDT · Đang chờ</div></div>
+        <div class="comm-card"><div class="cc-lbl">Lần Nhận Cuối</div><div style="font-family:var(--mono);font-size:15px;font-weight:500;color:var(--t1);margin-bottom:4px;line-height:1.2">2026/12/04</div><div class="cc-sub">05:19:36 UTC+7</div></div>
+      </div>
+      <div class="tbox">
+        <div class="thead-bar">
+          <h3>Lịch Sử Hoa Hồng</h3>
+          <div class="t-acts">
+            <input class="search-inp" placeholder="🔍 Tìm UID...">
+            <div class="filter-bar">
+              <button class="fbtn active" data-filter="true">Hôm Nay</button>
+              <button class="fbtn" data-filter="true">7 Ngày</button>
+              <button class="fbtn" data-filter="true">1 Tháng</button>
+              <button class="fbtn" data-filter="true">Tùy Chọn</button>
+            </div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>UID</th><th>Sàn GD</th><th>Thời Gian</th><th>Volume</th><th>Hoa Hồng</th><th>Tỷ Lệ</th><th>Trạng Thái</th></tr></thead>
+          <tbody>
+            <tr><td class="mono-cell">847209</td><td><span class="uid-tab-ex utex-gate" style="padding:2px 7px;border-radius:4px;font-size:10px">GATE</span></td><td style="font-size:13px;color:var(--t2)">2026/02/25 08:42:11</td><td class="mono-cell">6,300 USDT</td><td class="mono-cell" style="color:var(--green)">+0.63 USDT</td><td style="font-family:var(--mono);font-size:13px;color:var(--accent)">10%</td><td><span class="pill-ok">✓ Đã nhận</span></td></tr>
+            <tr><td class="mono-cell">803291</td><td><span class="uid-tab-ex utex-okx" style="padding:2px 7px;border-radius:4px;font-size:10px">OKX</span></td><td style="font-size:13px;color:var(--t2)">2026/02/25 07:15:44</td><td class="mono-cell">890 USDT</td><td class="mono-cell" style="color:var(--green)">+0.089 USDT</td><td style="font-family:var(--mono);font-size:13px;color:var(--accent)">10%</td><td><span class="pill-ok">✓ Đã nhận</span></td></tr>
+            <tr><td class="mono-cell">782341</td><td><span class="uid-tab-ex utex-bnb" style="padding:2px 7px;border-radius:4px;font-size:10px">BNB</span></td><td style="font-size:13px;color:var(--t2)">2026/02/25 06:08:29</td><td class="mono-cell">270 USDT</td><td class="mono-cell" style="color:var(--accent)">+0.027 USDT</td><td style="font-family:var(--mono);font-size:13px;color:var(--accent)">10%</td><td><span class="pill-pnd">⏳ Đang chờ</span></td></tr>
+            <tr><td class="mono-cell">834712</td><td><span class="uid-tab-ex utex-bnb" style="padding:2px 7px;border-radius:4px;font-size:10px">BNB</span></td><td style="font-size:13px;color:var(--t2)">2026/02/24 22:33:05</td><td class="mono-cell">4,100 USDT</td><td class="mono-cell" style="color:var(--green)">+0.41 USDT</td><td style="font-family:var(--mono);font-size:13px;color:var(--accent)">10%</td><td><span class="pill-ok">✓ Đã nhận</span></td></tr>
+          </tbody>
+        </table>
+        <div class="tfoot"><p>Tổng hoa hồng hôm nay: <strong style="color:var(--green)">+1.156 USDT</strong></p><div class="pager"><div class="pbtn pbtn-w">←</div><div class="pbtn active">1</div><div class="pbtn">2</div><div class="pbtn pbtn-w">→</div></div></div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /page-dashboard -->
+
+
+<script>
+/* ══════════════════════════════════════════
+   PARTICLES — blockchain nodes
+══════════════════════════════════════════ */
+(function(){
+  const c = document.getElementById('particles');
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  let W,H,nodes=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight}
+  resize();window.addEventListener('resize',resize);
+  function Node(){
+    this.x=Math.random()*W; this.y=Math.random()*H;
+    this.vx=(Math.random()-.5)*.3; this.vy=(Math.random()-.5)*.3;
+    this.r=Math.random()*2+1;
+  }
+  for(let i=0;i<55;i++) nodes.push(new Node());
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    nodes.forEach(n=>{
+      n.x+=n.vx; n.y+=n.vy;
+      if(n.x<0||n.x>W) n.vx*=-1;
+      if(n.y<0||n.y>H) n.vy*=-1;
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(0,229,160,.35)';ctx.fill();
+    });
+    for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+      const d=Math.hypot(nodes[i].x-nodes[j].x,nodes[i].y-nodes[j].y);
+      if(d<130){
+        ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);
+        ctx.strokeStyle=`rgba(0,229,160,${.12*(1-d/130)})`;ctx.lineWidth=.6;ctx.stroke();
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ══════════════════════════════════════════
+   NAV scroll effect
+══════════════════════════════════════════ */
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>40);
+});
+
+/* ══════════════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════════════ */
+const revObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');revObs.unobserve(e.target)}});
+},{threshold:.08,rootMargin:'0px 0px -20px 0px'});
+document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el=>revObs.observe(el));
+
+/* ══════════════════════════════════════════
+   PAGE TRANSITIONS
+══════════════════════════════════════════ */
+const PAGES=['home','login','forgot','register','dashboard'];
+let currentPage='home';
+function goPage(id){
+  if(id===currentPage) return;
+  const ov=document.getElementById('page-overlay');
+  ov.style.opacity='1';ov.style.pointerEvents='all';
+  setTimeout(()=>{
+    PAGES.forEach(p=>{
+      const el=document.getElementById('page-'+p);
+      if(el) el.classList.toggle('active',p===id);
+    });
+    currentPage=id;
+    window.scrollTo(0,0);
+    document.getElementById('nav').style.display=id==='dashboard'?'none':'flex';
+    ov.style.opacity='0';ov.style.pointerEvents='none';
+    // Re-init reveal on new page
+    setTimeout(()=>{
+      document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el=>{
+        if(!el.classList.contains('on')) revObs.observe(el);
+      });
+    },100);
+  },220);
+}
+
+/* ══════════════════════════════════════════
+   EVENT DELEGATION
+══════════════════════════════════════════ */
+document.addEventListener('click',function(e){
+  const t=e.target.closest('[data-goto],[data-tab],[data-itab],[data-copy],[data-filter],[data-video]');
+  if(!t) return;
+
+  if(t.dataset.goto){e.preventDefault();goPage(t.dataset.goto);return}
+
+  if(t.dataset.tab){
+    e.preventDefault();
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+    t.classList.add('active');
+    const pane=document.getElementById(t.dataset.tab);
+    if(pane) pane.classList.add('active');
+    return;
+  }
+
+  if(t.dataset.itab){
+    e.preventDefault();
+    const box=t.closest('.auth-box');
+    if(!box) return;
+    box.querySelectorAll('.itab').forEach(b=>b.classList.remove('active'));
+    t.classList.add('active');
+    box.querySelectorAll('#f-email,#f-phone').forEach(el=>el.style.display='none');
+    const target=box.querySelector('#'+t.dataset.itab);
+    if(target) target.style.display='block';
+    return;
+  }
+
+  if(t.dataset.copy){
+    e.preventDefault();e.stopPropagation();
+    const text=t.dataset.copy;
+    navigator.clipboard.writeText(text).catch(()=>{
+      const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+      document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(x){}document.body.removeChild(ta);
+    });
+    const toast=document.getElementById('copyToast');
+    toast.classList.add('show');clearTimeout(toast._t);
+    toast._t=setTimeout(()=>toast.classList.remove('show'),2000);
+    return;
+  }
+  if(t.dataset.filter){
+    e.preventDefault();
+    const bar=t.closest('.filter-bar');
+    if(bar){bar.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));t.classList.add('active')}
+    return;
+  }
+
+  if(t.dataset.video){
+    e.preventDefault();
+    document.getElementById('videoModalTitle').textContent=t.dataset.title||'Hướng dẫn';
+    document.getElementById('videoModalDesc').textContent=t.dataset.desc||'';
+    document.getElementById('videoModal').classList.add('open');
+    return;
+  }
+});
+
+// Nav scroll links
+document.addEventListener('click',function(e){
+  const t=e.target.closest('[data-scroll]');
+  if(!t) return;
+  e.preventDefault();
+  if(currentPage!=='home'){goPage('home');setTimeout(()=>scrollToSection(t.dataset.scroll),300);return}
+  scrollToSection(t.dataset.scroll);
+});
+function scrollToSection(id){
+  const el=document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// Modal close
+document.getElementById('modalClose').addEventListener('click',()=>{
+  document.getElementById('videoModal').classList.remove('open');
+});
+document.getElementById('videoModal').addEventListener('click',function(e){
+  if(e.target===this) this.classList.remove('open');
+});
+
+/* ══════════════════════════════════════════
+   CALCULATOR — Per-exchange rates
+══════════════════════════════════════════ */
+const EXCHANGE_RATES={
+  binance:{spotFee:.1,futFee:.04,spotRebate:10,futRebate:15,refRate:5,name:'Binance'},
+  okx:    {spotFee:.08,futFee:.03,spotRebate:15,futRebate:25,refRate:10,name:'OKX'},
+  bybit:  {spotFee:.1, futFee:.055,spotRebate:20,futRebate:30,refRate:15,name:'Bybit'},
+  gate:   {spotFee:.2, futFee:.05, spotRebate:10,futRebate:20,refRate:8,name:'Gate.io'},
+  mexc:   {spotFee:.05,futFee:.02, spotRebate:20,futRebate:35,refRate:12,name:'MEXC'},
+  kucoin: {spotFee:.1, futFee:.06, spotRebate:10,futRebate:20,refRate:8,name:'KuCoin'},
+};
+
+function updateCalcInfo(){
+  const ex=document.getElementById('calcExchange');
+  const type=document.getElementById('calcType');
+  if(!ex||!type) return;
+  const r=EXCHANGE_RATES[ex.value]||EXCHANGE_RATES.binance;
+  document.getElementById('cib-spot').textContent=r.spotRebate+'%';
+  document.getElementById('cib-fut').textContent=r.futRebate+'%';
+  document.getElementById('cib-ref').textContent=r.refRate+'%';
+  // Update fee field
+  const feeEl=document.getElementById('calcFee');
+  if(feeEl) feeEl.value=type.value==='spot'?r.spotFee:r.futFee;
+  calcRebate();
+}
+
+function calcRebate(){
+  const ex=document.getElementById('calcExchange');
+  const type=document.getElementById('calcType');
+  const vol=parseFloat(document.getElementById('calcVol')?.value)||0;
+  const fee=parseFloat(document.getElementById('calcFee')?.value)||0;
+  if(!ex||!type) return;
+  const r=EXCHANGE_RATES[ex.value]||EXCHANGE_RATES.binance;
+  const rebateRate=(type.value==='spot'?r.spotRebate:r.futRebate)/100;
+  const refRate=r.refRate/100;
+  const totalFee=vol*(fee/100);
+  const monthly=totalFee*rebateRate;
+  const refMonthly=totalFee*refRate;
+  const res=document.getElementById('calcResult');
+  const yr=document.getElementById('calcYearly');
+  const refEl=document.getElementById('calcRef');
+  if(res){
+    res.textContent='$'+monthly.toFixed(2);
+    res.style.transform='scale(1.04)';
+    setTimeout(()=>res.style.transform='',300);
+  }
+  if(yr) yr.textContent='$'+(monthly*12).toFixed(0);
+  if(refEl) refEl.textContent='$'+refMonthly.toFixed(2)+'/tháng';
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  const ids=['calcVol','calcFee'];
+  ids.forEach(id=>{const el=document.getElementById(id);if(el) el.addEventListener('input',calcRebate)});
+  const ex=document.getElementById('calcExchange');
+  const type=document.getElementById('calcType');
+  if(ex) ex.addEventListener('change',updateCalcInfo);
+  if(type) type.addEventListener('change',updateCalcInfo);
+  updateCalcInfo();
+});
+/* ══════════════════════════════════════════
+   MOBILE DRAWER
+══════════════════════════════════════════ */
+(function(){
+  const btn    = document.getElementById('mobMenuBtn');
+  const drawer = document.getElementById('mobDrawer');
+  const bg     = document.getElementById('mobDrawerBg');
+  const close  = document.getElementById('mobCloseBtn');
+  if(!btn||!drawer) return;
+
+  function openDrawer(){
+    drawer.classList.add('open');
+    document.body.style.overflow='hidden';
+  }
+  function closeDrawer(){
+    drawer.classList.remove('open');
+    document.body.style.overflow='';
+  }
+
+  btn.addEventListener('click', openDrawer);
+  close.addEventListener('click', closeDrawer);
+  bg.addEventListener('click', closeDrawer);
+
+  // mob-nav items: scroll or goto
+  drawer.addEventListener('click', function(e){
+    const item = e.target.closest('[data-mob]');
+    if(!item) return;
+    closeDrawer();
+    if(item.dataset.mob === 'scroll'){
+      const sec = item.dataset.sec;
+      setTimeout(()=>{
+        if(currentPage !== 'home'){goPage('home'); setTimeout(()=>scrollToSection(sec),300)}
+        else scrollToSection(sec);
+      }, 220);
+    }
+  });
+
+  // Also handle data-goto inside drawer via existing delegation
+  // (already handled by main event delegation — no duplicate needed)
+})();
+</script>
+</body>
+</html>
